@@ -451,8 +451,14 @@ function handleStart(event) {
   modeError.textContent = "";
   nameInput.removeAttribute("aria-invalid");
 
-  if (name.length < 2) {
-    nameError.textContent = "Bitte gib deinen Namen ein (mindestens 2 Zeichen).";
+  const nameProblem =
+    name.length < 2
+      ? "Bitte gib deinen Namen ein (mindestens 2 Zeichen)."
+      : /[<>]|https?:\/\/|www\.|\.(com|de|at|net|org|io)\b/i.test(name)
+        ? "Bitte nur deinen Namen, ohne Links oder Sonderzeichen wie < >."
+        : "";
+  if (nameProblem) {
+    nameError.textContent = nameProblem;
     nameInput.setAttribute("aria-invalid", "true");
     valid = false;
   }
@@ -464,7 +470,7 @@ function handleStart(event) {
     playerForm.classList.remove("shake");
     void playerForm.offsetWidth;
     playerForm.classList.add("shake");
-    (name.length < 2 ? nameInput : playerForm.querySelector('input[name="mode"]')).focus();
+    (nameProblem ? nameInput : playerForm.querySelector('input[name="mode"]')).focus();
     return;
   }
 

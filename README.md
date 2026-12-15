@@ -27,6 +27,8 @@ dieselbe Rangliste sehen, einmalig Supabase verbinden:
 3. Unter **Project Settings → API Keys** (bzw. **Data API**) die **Project URL** und den
    **Publishable key** (oder den alten `anon`-Key) kopieren.
 4. Beide Werte in `config.js` eintragen und auf `main` pushen.
+5. Zusätzliche Absicherung: auch `supabase/hardening.sql` im SQL Editor ausführen
+   (Plausibilitätsprüfung der Zeit, keine Links im Namen, Spam-Bremse, Zeitstempel nur vom Server).
 
 Der Publishable/anon-Key darf öffentlich im Code stehen, die Tabelle erlaubt per Row Level
 Security nur Lesen und Eintragen, kein Ändern oder Löschen. Einträge löschen (z. B. Spaßnamen)
