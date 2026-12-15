@@ -32,6 +32,20 @@ Der Publishable/anon-Key darf öffentlich im Code stehen, die Tabelle erlaubt pe
 Security nur Lesen und Eintragen, kein Ändern oder Löschen. Einträge löschen (z. B. Spaßnamen)
 geht im Supabase-Dashboard unter **Table Editor → leaderboard**.
 
+## Link ohne GitHub-Benutzernamen (flaviaquiz.github.io)
+
+1. Auf <https://github.com/organizations/plan> eine kostenlose Organisation (Plan **Free**)
+   mit dem Namen `flaviaquiz` anlegen.
+2. In diesem Repo: **Settings → General → Danger Zone → Transfer ownership** und die
+   Organisation `flaviaquiz` als neuen Besitzer wählen.
+3. Im übertragenen Repo unter **Settings → General** den Repo-Namen in
+   `flaviaquiz.github.io` ändern.
+4. Unter **Actions** den Workflow **Deploy Flavia Quiz** einmal mit **Run workflow** starten.
+   Danach ist das Quiz unter <https://flaviaquiz.github.io> erreichbar.
+
+Alte Links auf das Repo leitet GitHub automatisch weiter, die alte Pages-Adresse
+`mohammedras1.github.io/Flavia-Quiz` aber nicht.
+
 ## Veröffentlichung
 
 Die App wird über GitHub Pages veröffentlicht. Nach einem Push auf `main` läuft der

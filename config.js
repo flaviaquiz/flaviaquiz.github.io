@@ -1,7 +1,6 @@
-// Online-Rangliste (Supabase).
-// Solange beide Werte leer sind, speichert das Quiz die Rangliste nur lokal
-// im jeweiligen Browser. Anleitung: siehe README.md, Abschnitt "Online-Rangliste".
+// Online-Rangliste (Supabase). Anleitung: siehe README.md, Abschnitt "Online-Rangliste".
+// Der Publishable Key darf öffentlich sein: Die Tabelle erlaubt nur Lesen und Eintragen.
 window.FLAVIA_CONFIG = {
-  supabaseUrl: "", // z. B. "https://abcdefgh.supabase.co"
-  supabaseKey: "", // "Publishable key" (sb_publishable_...) oder der alte "anon"-Key
+  supabaseUrl: "https://qguosqcmugodyosxdlnp.supabase.co",
+  supabaseKey: "sb_publishable_n96rpoTKSyL8VnApXYcpMw_CvEhEH7M",
 };
