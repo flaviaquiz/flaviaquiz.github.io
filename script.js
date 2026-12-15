@@ -339,7 +339,7 @@ function renderPodium(ranked) {
     const name = document.createElement("strong");
     name.textContent = entry ? entry.name : "frei";
     const score = document.createElement("small");
-    score.textContent = entry ? `${entry.score}/${entry.total || questions.length}` : "–";
+    score.textContent = entry ? `${entry.score}/${entry.total || questions.length}` : "-";
     const block = document.createElement("span");
     block.className = "podium-block";
     block.textContent = String(index + 1);
