@@ -160,6 +160,11 @@ const bubbleText = document.querySelector("#flavia-comment");
 const catPeek = document.querySelector("#cat-peek");
 const answerSticker = document.querySelector("#answer-sticker");
 const roundDots = document.querySelector("#round-dots");
+const leaderboardScreen = document.querySelector("#leaderboard");
+const playerForm = document.querySelector("#player-form");
+const nameInput = document.querySelector("#player-name");
+const nameError = document.querySelector("#name-error");
+const modeError = document.querySelector("#mode-error");
 
 let currentQuestion = 0;
 let score = 0;
@@ -169,6 +174,307 @@ let currentStreak = 0;
 let bestStreak = 0;
 let audioContext = null;
 let soundEnabled = true;
+let playerName = "";
+let rankedAttempt = false;
+let quizStartedAt = 0;
+let quizRun = 0;
+let lastEntry = null;
+let previousScreen = welcomeScreen;
+
+/* ---------- Rangliste ---------- */
+
+const config = window.FLAVIA_CONFIG || {};
+const remoteEnabled = Boolean(config.supabaseUrl && config.supabaseKey);
+const LOCAL_BOARD_KEY = "flaviaQuizLeaderboard";
+
+const leaderboardStore = {
+  remote: remoteEnabled,
+
+  async list() {
+    if (!this.remote) return readLocalBoard();
+    const url =
+      `${config.supabaseUrl.replace(/\/$/, "")}/rest/v1/leaderboard` +
+      "?select=id,name,score,total,duration_ms,created_at" +
+      "&order=score.desc,duration_ms.asc,created_at.asc&limit=1000";
+    const response = await fetch(url, { headers: { apikey: config.supabaseKey } });
+    if (!response.ok) throw new Error(`Laden fehlgeschlagen (${response.status})`);
+    return response.json();
+  },
+
+  async add(entry) {
+    if (!this.remote) {
+      const saved = { ...entry, id: `local-${Date.now()}`, created_at: new Date().toISOString() };
+      const board = readLocalBoard();
+      board.push(saved);
+      try {
+        localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(board));
+      } catch (_) {}
+      return saved;
+    }
+    const response = await fetch(`${config.supabaseUrl.replace(/\/$/, "")}/rest/v1/leaderboard`, {
+      method: "POST",
+      headers: {
+        apikey: config.supabaseKey,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(entry),
+    });
+    if (!response.ok) throw new Error(`Speichern fehlgeschlagen (${response.status})`);
+    const [saved] = await response.json();
+    return saved;
+  },
+};
+
+function readLocalBoard() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function normalizeName(name) {
+  return name.trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
+}
+
+function compareEntries(a, b) {
+  return (
+    b.score - a.score ||
+    a.duration_ms - b.duration_ms ||
+    String(a.created_at).localeCompare(String(b.created_at))
+  );
+}
+
+// Bester Versuch pro Name, sortiert nach Punkten, dann Zeit.
+function rankEntries(entries) {
+  const best = new Map();
+  [...entries].sort(compareEntries).forEach((entry) => {
+    const key = normalizeName(entry.name);
+    if (!best.has(key)) best.set(key, { ...entry, attempts: 1 });
+    else best.get(key).attempts += 1;
+  });
+  return [...best.values()];
+}
+
+function formatDuration(ms) {
+  const totalSeconds = Math.max(0, Math.round(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${minutes}:${seconds} min`;
+}
+
+const medals = ["🥇", "🥈", "🥉"];
+
+function createBoardRow(entry, rank, isMe) {
+  const item = document.createElement("li");
+  item.className = `board-row${isMe ? " me" : ""}${rank <= 3 ? ` top top-${rank}` : ""}`;
+
+  const rankBadge = document.createElement("span");
+  rankBadge.className = "board-rank";
+  rankBadge.textContent = rank <= 3 ? medals[rank - 1] : String(rank);
+  rankBadge.setAttribute("aria-label", `Platz ${rank}`);
+
+  const who = document.createElement("span");
+  who.className = "board-name";
+  const nameText = document.createElement("strong");
+  nameText.textContent = entry.name;
+  who.appendChild(nameText);
+  if (isMe) {
+    const tag = document.createElement("em");
+    tag.textContent = "Du";
+    who.appendChild(tag);
+  }
+  const meta = document.createElement("small");
+  meta.textContent =
+    formatDuration(entry.duration_ms) + (entry.attempts > 1 ? ` · ${entry.attempts} Versuche` : "");
+  who.appendChild(meta);
+
+  const points = document.createElement("span");
+  points.className = "board-score";
+  points.innerHTML = "";
+  const value = document.createElement("strong");
+  value.textContent = String(entry.score);
+  const total = document.createElement("small");
+  total.textContent = `/${entry.total || questions.length}`;
+  points.append(value, total);
+  points.setAttribute("aria-label", `${entry.score} von ${entry.total || questions.length} richtig`);
+
+  item.append(rankBadge, who, points);
+  return item;
+}
+
+function renderBoardList(list, ranked, { limit = Infinity, meName = "" } = {}) {
+  list.innerHTML = "";
+  const meKey = meName ? normalizeName(meName) : "";
+  const meIndex = meKey ? ranked.findIndex((entry) => normalizeName(entry.name) === meKey) : -1;
+
+  ranked.slice(0, limit).forEach((entry, index) => {
+    list.appendChild(createBoardRow(entry, index + 1, index === meIndex));
+  });
+
+  if (meIndex >= limit) {
+    const gap = document.createElement("li");
+    gap.className = "board-gap";
+    gap.setAttribute("aria-hidden", "true");
+    gap.textContent = "⋯";
+    list.appendChild(gap);
+    list.appendChild(createBoardRow(ranked[meIndex], meIndex + 1, true));
+  }
+  return meIndex;
+}
+
+function renderPodium(ranked) {
+  const podium = document.querySelector("#podium");
+  podium.innerHTML = "";
+  if (ranked.length === 0) return;
+  [1, 0, 2].forEach((index) => {
+    const entry = ranked[index];
+    const step = document.createElement("div");
+    step.className = `podium-step place-${index + 1}${entry ? "" : " empty"}`;
+    const medal = document.createElement("span");
+    medal.className = "podium-medal";
+    medal.textContent = medals[index];
+    const name = document.createElement("strong");
+    name.textContent = entry ? entry.name : "frei";
+    const score = document.createElement("small");
+    score.textContent = entry ? `${entry.score}/${entry.total || questions.length}` : "-";
+    const block = document.createElement("span");
+    block.className = "podium-block";
+    block.textContent = String(index + 1);
+    step.append(medal, name, score, block);
+    podium.appendChild(step);
+  });
+}
+
+function boardModeNote() {
+  return leaderboardStore.remote
+    ? ""
+    : " Hinweis: Die Online-Rangliste ist noch nicht eingerichtet, Ergebnisse werden nur auf diesem Gerät gespeichert.";
+}
+
+async function openLeaderboard(fromScreen) {
+  previousScreen = fromScreen || welcomeScreen;
+  showScreen(leaderboardScreen);
+  await loadFullLeaderboard();
+}
+
+async function loadFullLeaderboard() {
+  const status = document.querySelector("#board-status");
+  const list = document.querySelector("#board-list");
+  status.className = "board-status";
+  status.textContent = "Rangliste wird geladen…";
+  try {
+    const ranked = rankEntries(await leaderboardStore.list());
+    renderPodium(ranked);
+    const meIndex = renderBoardList(list, ranked, { meName: lastEntry ? lastEntry.name : "" });
+    if (ranked.length === 0) {
+      status.textContent = "Noch niemand in der Rangliste. Sei die erste Person!" + boardModeNote();
+    } else {
+      const players = ranked.length === 1 ? "1 Person" : `${ranked.length} Personen`;
+      status.textContent =
+        `${players} in der Rangliste.` +
+        (meIndex >= 0 ? ` Du bist auf Platz ${meIndex + 1}.` : "") +
+        boardModeNote();
+    }
+  } catch (error) {
+    renderPodium([]);
+    list.innerHTML = "";
+    status.className = "board-status error";
+    status.textContent = "Die Rangliste ist gerade nicht erreichbar. Bitte später nochmal versuchen.";
+  }
+}
+
+async function saveAndShowResultBoard(entry) {
+  const status = document.querySelector("#result-board-status");
+  const list = document.querySelector("#result-board-list");
+  status.className = "board-status";
+  list.innerHTML = "";
+
+  if (entry) {
+    status.textContent = "Dein Ergebnis wird eingetragen…";
+    try {
+      await leaderboardStore.add(entry);
+      lastEntry = entry;
+    } catch (_) {
+      status.className = "board-status error";
+      status.textContent = "Dein Ergebnis konnte nicht gespeichert werden. ";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "text-button small";
+      retry.textContent = "Nochmal versuchen";
+      retry.addEventListener("click", () => saveAndShowResultBoard(entry));
+      status.appendChild(retry);
+      return;
+    }
+  } else {
+    status.textContent = "Rangliste wird geladen…";
+  }
+
+  try {
+    const ranked = rankEntries(await leaderboardStore.list());
+    const meIndex = renderBoardList(list, ranked, { limit: 5, meName: entry ? entry.name : "" });
+    if (entry) {
+      const myBest = ranked[meIndex];
+      const improved = myBest && myBest.score === entry.score && myBest.duration_ms === entry.duration_ms;
+      status.textContent =
+        `Gespeichert! Du bist auf Platz ${meIndex + 1} von ${ranked.length}.` +
+        (improved ? "" : " Gezählt wird dein bester Versuch.") +
+        boardModeNote();
+    } else {
+      status.textContent =
+        "Übungsrunde: Dieser Versuch wurde nicht gewertet." +
+        (ranked.length === 0 ? " Die Rangliste ist noch leer." : "");
+    }
+  } catch (_) {
+    status.className = "board-status error";
+    status.textContent = entry
+      ? "Gespeichert! Die Rangliste kann gerade aber nicht geladen werden."
+      : "Die Rangliste ist gerade nicht erreichbar.";
+  }
+}
+
+/* ---------- Spieler-Formular ---------- */
+
+try {
+  nameInput.value = localStorage.getItem("flaviaQuizPlayerName") || "";
+} catch (_) {}
+
+function handleStart(event) {
+  event.preventDefault();
+  const name = nameInput.value.trim().replace(/\s+/g, " ");
+  const mode = playerForm.querySelector('input[name="mode"]:checked');
+  let valid = true;
+
+  nameError.textContent = "";
+  modeError.textContent = "";
+  nameInput.removeAttribute("aria-invalid");
+
+  if (name.length < 2) {
+    nameError.textContent = "Bitte gib deinen Namen ein (mindestens 2 Zeichen).";
+    nameInput.setAttribute("aria-invalid", "true");
+    valid = false;
+  }
+  if (!mode) {
+    modeError.textContent = "Bitte wähle, ob dein Versuch gewertet werden soll.";
+    valid = false;
+  }
+  if (!valid) {
+    playerForm.classList.remove("shake");
+    void playerForm.offsetWidth;
+    playerForm.classList.add("shake");
+    (name.length < 2 ? nameInput : playerForm.querySelector('input[name="mode"]')).focus();
+    return;
+  }
+
+  playerName = name;
+  rankedAttempt = mode.value === "ranked";
+  try {
+    localStorage.setItem("flaviaQuizPlayerName", name);
+  } catch (_) {}
+  startQuiz();
+}
 
 function playTone(kind) {
   if (!soundEnabled) return;
@@ -213,6 +519,11 @@ function startQuiz() {
   currentStreak = 0;
   bestStreak = 0;
   locked = false;
+  quizStartedAt = Date.now();
+  quizRun += 1;
+  document.querySelector("#quiz-player").textContent = playerName;
+  document.querySelector("#mode-badge").textContent = rankedAttempt ? "♛ Gewertet" : "✿ Übung";
+  document.querySelector("#mode-badge").classList.toggle("practice", !rankedAttempt);
   showScreen(quizScreen);
   renderQuestion();
   createPetals(7);
@@ -264,7 +575,14 @@ function renderQuestion() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "answer-button";
-    button.textContent = answer;
+    const letter = document.createElement("span");
+    letter.className = "answer-letter";
+    letter.setAttribute("aria-hidden", "true");
+    letter.textContent = "ABCD"[index];
+    const label = document.createElement("span");
+    label.className = "answer-text";
+    label.textContent = answer;
+    button.append(letter, label);
     button.addEventListener("click", () => chooseAnswer(index));
     answersContainer.appendChild(button);
   });
@@ -325,7 +643,10 @@ function chooseAnswer(index) {
   renderLives();
   bubble.classList.add("visible");
 
+  const run = quizRun;
   window.setTimeout(() => {
+    // Quiz wurde inzwischen abgebrochen oder neu gestartet
+    if (run !== quizRun || !quizScreen.classList.contains("active")) return;
     currentQuestion += 1;
     if (mistakes >= 3 || currentQuestion >= questions.length) {
       showResult();
@@ -337,6 +658,8 @@ function chooseAnswer(index) {
 
 function showResult() {
   showScreen(resultScreen);
+  const durationMs = Date.now() - quizStartedAt;
+  document.querySelector("#result-player").textContent = playerName;
   const percentage = Math.round((score / questions.length) * 100);
   const ring = document.querySelector("#score-ring");
   const ringDegrees = Math.round((score / questions.length) * 360);
@@ -413,6 +736,11 @@ function showResult() {
   document.querySelector("#final-message").textContent = finalMessage;
 
   animateScore(score);
+  saveAndShowResultBoard(
+    rankedAttempt
+      ? { name: playerName, score, total: questions.length, duration_ms: durationMs }
+      : null,
+  );
   createConfetti(percentage >= 75 ? 28 : 16);
   createPetals(24);
   playTone(percentage >= 75 ? "good" : "result");
@@ -469,20 +797,48 @@ function createPetals(amount) {
   }
 }
 
-document.querySelector("#start-button").addEventListener("click", startQuiz);
-document.querySelector("#restart-button").addEventListener("click", startQuiz);
-document.querySelector("#home-button").addEventListener("click", () => showScreen(welcomeScreen));
+playerForm.addEventListener("submit", handleStart);
+playerForm.addEventListener("change", (event) => {
+  if (event.target.name === "mode") modeError.textContent = "";
+});
+nameInput.addEventListener("input", () => {
+  nameError.textContent = "";
+  nameInput.removeAttribute("aria-invalid");
+});
+document.querySelector("#restart-button").addEventListener("click", () => {
+  // Zurück zum Start, damit man neu wählen kann, ob gewertet wird.
+  playerForm.querySelectorAll('input[name="mode"]').forEach((input) => {
+    input.checked = false;
+  });
+  showScreen(welcomeScreen);
+});
+document.querySelector("#welcome-leaderboard-button").addEventListener("click", () => openLeaderboard(welcomeScreen));
+document.querySelector("#result-full-board").addEventListener("click", () => openLeaderboard(resultScreen));
+document.querySelector("#board-back-button").addEventListener("click", () => showScreen(previousScreen));
+document.querySelector("#board-refresh-button").addEventListener("click", loadFullLeaderboard);
+document.querySelector("#home-button").addEventListener("click", () => {
+  const question = rankedAttempt
+    ? "Quiz abbrechen? Dieser gewertete Versuch wird dann nicht gespeichert."
+    : "Quiz abbrechen und zum Start zurück?";
+  if (window.confirm(question)) {
+    quizRun += 1;
+    showScreen(welcomeScreen);
+  }
+});
 document.querySelector("#result-home-button").addEventListener("click", () => showScreen(welcomeScreen));
 document.querySelector("#share-button").addEventListener("click", async () => {
-  const text = `Ich habe ${score} von ${questions.length} Runden im Flavia Quiz geschafft!`;
+  const url = `${location.origin}${location.pathname}`;
+  const text = `Ich habe ${score} von ${questions.length} Fragen im Flavia Quiz richtig! Schaffst du mehr?`;
   if (navigator.share) {
     try {
-      await navigator.share({ title: "Flavia Quiz", text });
+      await navigator.share({ title: "Flavia Quiz", text, url });
       return;
-    } catch (_) {}
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
   }
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(`${text} ${url}`);
     const button = document.querySelector("#share-button");
     const original = button.innerHTML;
     button.textContent = "Kopiert!";

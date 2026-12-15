@@ -5,7 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5a0bd" />
     <title>Flavia Quiz</title>
-    <link rel="stylesheet" href="styles.css?v=flower-svg" />
+    <meta name="description" content="Wie gut kennst du Flavia wirklich? 20 Runden, eine Rangliste. Trau dich!" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Flavia Quiz ♡" />
+    <meta property="og:description" content="Wie gut kennst du Flavia wirklich? 20 Runden, eine Rangliste. Trau dich!" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,400..700&family=Nunito:wght@500;600;700;800;900&display=swap" />
+    <link rel="stylesheet" href="styles.css?v=leaderboard-1" />
   </head>
   <body>
     <div class="petals" aria-hidden="true"></div>
@@ -13,6 +22,7 @@
       <section id="welcome" class="screen welcome-screen active" aria-labelledby="welcome-title">
         <div class="sparkle sparkle-one" aria-hidden="true">✦</div>
         <div class="sparkle sparkle-two" aria-hidden="true">✿</div>
+        <div class="welcome-inner">
         <div class="hero-flower" aria-hidden="true">
           <svg class="flower-illustration" viewBox="0 0 120 120" width="100%" height="100%">
             <g fill="#f39aba" stroke="#fffafc" stroke-width="3">
@@ -35,18 +45,61 @@
         <p class="eyebrow">Das ultimative Freundinnen-Rätsel</p>
         <h1 id="welcome-title">Flavia <em>Quiz</em></h1>
         <p class="welcome-copy">
-          Wie gut kennst du Flavia wirklich? Beantworte die Fragen,
-          jede Runde enthüllt etwas Neues.
+          Wie gut kennst du Flavia wirklich? 20 Runden, 3 Leben
+          und am Ende die Rangliste.
         </p>
 
-        <div class="intro-card">
-          <span class="intro-icon" aria-hidden="true">♡</span>
-          <p><strong>20 verrückte Runden</strong><br />Von „klare Sache“ bis „Du kennst mich wirklich!“</p>
-        </div>
+        <form class="player-form" id="player-form" novalidate>
+          <div class="field">
+            <label class="field-label" for="player-name">Wie heißt du?</label>
+            <div class="name-field">
+              <span class="name-icon" aria-hidden="true">✎</span>
+              <input
+                id="player-name"
+                name="player-name"
+                type="text"
+                maxlength="24"
+                autocomplete="nickname"
+                placeholder="Dein Name"
+                aria-describedby="name-error"
+                required
+              />
+            </div>
+            <p class="field-error" id="name-error" aria-live="polite"></p>
+          </div>
 
-        <button class="primary-button" id="start-button" type="button">
-          Quiz starten <span aria-hidden="true">→</span>
+          <fieldset class="mode-picker" aria-describedby="mode-error">
+            <legend class="field-label">Soll dieser Versuch gewertet werden?</legend>
+            <div class="mode-options">
+              <label class="mode-option">
+                <input type="radio" name="mode" value="ranked" />
+                <span class="mode-card">
+                  <span class="mode-icon" aria-hidden="true">♛</span>
+                  <strong>Ja, werten</strong>
+                  <small>Kommt in die Rangliste</small>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="mode" value="practice" />
+                <span class="mode-card">
+                  <span class="mode-icon" aria-hidden="true">✿</span>
+                  <strong>Nur üben</strong>
+                  <small>Wird nicht gespeichert</small>
+                </span>
+              </label>
+            </div>
+            <p class="field-error" id="mode-error" aria-live="polite"></p>
+          </fieldset>
+
+          <button class="primary-button" id="start-button" type="submit">
+            Quiz starten <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <button class="text-button" id="welcome-leaderboard-button" type="button">
+          <span aria-hidden="true">♛</span> Rangliste ansehen
         </button>
+        </div>
       </section>
 
       <section id="quiz" class="screen quiz-screen" aria-labelledby="question-text">
@@ -63,6 +116,11 @@
             <button class="sound-button" id="sound-button" type="button" aria-label="Töne ausschalten" aria-pressed="true">♪</button>
           </div>
         </header>
+
+        <div class="player-strip">
+          <span class="player-chip"><span aria-hidden="true">♡</span> <span id="quiz-player"></span></span>
+          <span class="mode-badge" id="mode-badge">♛ Gewertet</span>
+        </div>
 
         <div class="progress-track" aria-hidden="true">
           <div class="progress-fill" id="progress-fill"></div>
@@ -105,6 +163,7 @@
             <div class="avatar-bow"></div>
             <span>ʕ♡ᴗ♡ʔ</span>
           </div>
+          <p class="result-player">Ergebnis von <strong id="result-player"></strong></p>
           <p class="result-kicker" id="result-kicker">Verrückt! Du kennst mich...</p>
           <h2 id="result-title">Fast perfekt!</h2>
 
@@ -159,14 +218,45 @@
             <button class="primary-button" id="restart-button" type="button">
               Nochmal spielen <span aria-hidden="true">↻</span>
             </button>
-            <button class="share-button" id="share-button" type="button" aria-label="Ergebnis teilen">
+            <button class="share-button" id="share-button" type="button" aria-label="Quiz-Link teilen">
               <span aria-hidden="true">♡</span> Teilen
             </button>
           </div>
         </div>
+
+        <section class="board-card" aria-labelledby="result-board-title">
+          <div class="board-head">
+            <h3 id="result-board-title"><span aria-hidden="true">♛</span> Rangliste</h3>
+            <button class="text-button small" id="result-full-board" type="button">Alle ansehen →</button>
+          </div>
+          <p class="board-status" id="result-board-status" aria-live="polite"></p>
+          <ol class="board-list" id="result-board-list"></ol>
+        </section>
+      </section>
+
+      <section id="leaderboard" class="screen leaderboard-screen" aria-labelledby="leaderboard-title">
+        <header class="quiz-header">
+          <button class="brand-button" id="board-back-button" type="button" aria-label="Zurück">
+            <span class="back-arrow" aria-hidden="true">←</span>
+          </button>
+          <p class="result-heading">Rangliste</p>
+          <button class="sound-button refresh-button" id="board-refresh-button" type="button" aria-label="Rangliste aktualisieren">↻</button>
+        </header>
+
+        <div class="board-card board-card-full">
+          <div class="board-hero">
+            <span class="board-crown" aria-hidden="true">♛</span>
+            <h2 id="leaderboard-title">Wer kennt Flavia am besten?</h2>
+            <p>Gezählt wird der beste gewertete Versuch pro Name. Bei Gleichstand gewinnt, wer schneller war.</p>
+          </div>
+          <div class="podium" id="podium" aria-hidden="true"></div>
+          <p class="board-status" id="board-status" aria-live="polite"></p>
+          <ol class="board-list" id="board-list"></ol>
+        </div>
       </section>
     </main>
 
-    <script src="script.js"></script>
+    <script src="config.js?v=1"></script>
+    <script src="script.js?v=leaderboard-1"></script>
   </body>
 </html>
