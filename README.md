@@ -7,6 +7,10 @@ Ein pinkes, animiertes Freundinnen-Quiz mit 20 Runden, Namenseingabe und gemeins
 - Vor dem Start: Name eingeben und wählen, ob der Versuch **gewertet** (Rangliste) oder nur **geübt** wird.
 - Am Ende: Ergebnis plus Rangliste (Top 5 und der eigene Platz), dazu eine eigene Ranglisten-Seite mit Siegertreppchen.
 - Gezählt wird der beste gewertete Versuch pro Name. Bei Gleichstand gewinnt, wer schneller war.
+- Design-Mix "Swiss Sticker-Chaos" (Tag) und "Zürich bei Nacht" (Party-Fragen und Ergebnis):
+  jede Frage hat eigene Hintergrundfarbe, Sticker und einen eigenen Effekt (`scene` und `fx` in `script.js`).
+- Tiere aus Antworten oder dem Namen laufen über den Bildschirm, die Sticker auf der Startseite lassen sich antippen.
+- Antworten werden bei jedem Spiel neu gemischt.
 
 ## Lokal starten
 

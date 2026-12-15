@@ -1,3 +1,5 @@
+// scene: Hintergrund pro Frage (bg = Farbe, night = Party-Look)
+// fx: Eigenheit, die nach der Antwort abläuft
 const questions = [
   {
     difficulty: "Runde 1 · Leichtes Kennenlernen",
@@ -5,13 +7,17 @@ const questions = [
     answers: ["Lehrerin", "Buchhalterin", "Erzieherin", "Personaltrainerin"],
     correct: 0,
     reveal: "Ich bin Lehrerin, ein bisschen Weisheit, ein bisschen Chaos.",
+    scene: { bg: "#ff9cc4", stickers: ["🍎", "📚", "✏️"] },
+    fx: { rain: ["🍎", "📚", "✏️"] },
   },
   {
     difficulty: "Runde 2 · Alltag",
     text: "Welche Klasse unterrichtet Flavia?",
     answers: ["4. Klasse", "5. Klasse", "6. Klasse", "7. Klasse"],
     correct: 2,
-    reveal: "Die sechste Klasse! Dort trifft meine Kreativität auf große Schulhof-Dramen.",
+    reveal: "Die sechste Klasse! Dort trifft meine Kreativität auf grosse Pausenhof-Dramen.",
+    scene: { bg: "#ffb38a", stickers: ["🎒", "📐", "🔔"] },
+    fx: { pop: "🔔", rain: ["📐", "✏️"] },
   },
   {
     difficulty: "Runde 3 · Stil",
@@ -19,13 +25,17 @@ const questions = [
     answers: ["Grün", "Blau", "Pink", "Hellblau"],
     correct: 2,
     reveal: "Pink natürlich, auffällig, verspielt und zu hundert Prozent ich.",
+    scene: { bg: "#ff7eb6", stickers: ["🎀", "💖", "🦩"] },
+    fx: { flash: "pink", rain: ["💖", "🎀", "🌸"] },
   },
   {
     difficulty: "Runde 4 · Freizeit",
     text: "Was macht Flavia am liebsten in ihrer Freizeit?",
     answers: ["Sport", "Gaming", "Basteln", "Fotografieren"],
     correct: 2,
-    reveal: "Ich bastele am liebsten, aus Papier, Ideen und ein bisschen Chaos entstehen meine Lieblingsstücke.",
+    reveal: "Ich bastle am liebsten, aus Papier, Ideen und ein bisschen Chaos entstehen meine Lieblingsstücke.",
+    scene: { bg: "#d9c2ff", stickers: ["✂️", "🖍️", "🧵"] },
+    fx: { confetti: true, rain: ["✂️", "🖍️"] },
   },
   {
     difficulty: "Runde 5 · Lieblingsmarke",
@@ -33,20 +43,26 @@ const questions = [
     answers: ["Nike", "Puma", "Adidas", "New Balance"],
     correct: 2,
     reveal: "Adidas! Meine Lieblingsmarke ist bequem, sportlich und trotzdem alltagstauglich.",
+    scene: { bg: "#a9d8ff", stickers: ["👟", "🧢", "⚡"] },
+    fx: { walk: "👟" },
   },
   {
     difficulty: "Runde 6 · Snackpause",
-    text: "Welchen Snack isst Flavia besonders gerne?",
-    answers: ["Oliven", "Essiggurken", "Kartoffelchips", "Haribo"],
+    text: "Welchen salzigen Snack isst Flavia am liebsten?",
+    answers: ["Salzbrezeln", "Essiggurken", "Kartoffelchips", "Popcorn"],
     correct: 1,
-    reveal: "Pickles! Knackig, sauer und perfekt für meinen kleinen Snack-Moment.",
+    reveal: "Essiggurken! Sauer macht lustig. Nur an Schoggi-Tagen gewinnt ausnahmsweise Süsses.",
+    scene: { bg: "#b8f0b0", stickers: ["🥒", "🫙", "🥨"] },
+    fx: { rain: ["🥒", "🥒", "🫒"] },
   },
   {
     difficulty: "Runde 7 · Geschmack",
     text: "Welches Gewürz gehört zu Flavias Favoriten?",
-    answers: ["Paprika edelsüß", "Aromat", "Curry", "Knoblauchpulver"],
+    answers: ["Paprika edelsüss", "Aromat", "Curry", "Knoblauchpulver"],
     correct: 1,
-    reveal: "Aromat, praktisch, würzig und genau mein Geschmack.",
+    reveal: "Aromat auf alles. Das ist kein Gewürz, das ist eine Lebenseinstellung!",
+    scene: { bg: "#ffe46b", stickers: ["🧂", "💛", "🍟"] },
+    fx: { shake: "🧂", sprinkle: true },
   },
   {
     difficulty: "Runde 8 · Persönlicher Stil",
@@ -54,20 +70,26 @@ const questions = [
     answers: ["6 Tattoos", "9 Tattoos", "12 Tattoos", "15 Tattoos"],
     correct: 2,
     reveal: "Ich habe 12 Tattoos, meine Haut ist eine kleine persönliche Galerie.",
+    scene: { bg: "#ffa3a3", stickers: ["🖋️", "🌙", "⭐"] },
+    fx: { rain: ["🖋️", "⭐", "🌙", "🦋"] },
   },
   {
     difficulty: "Runde 9 · Tierliebe",
     text: "Welche beiden Tiere gehören zu Flavias Favoriten?",
-    answers: ["Hunde und Katzen", "Katzen und weiße Pferde", "Kaninchen und Pferde", "Katzen und Füchse"],
+    answers: ["Hunde und schwarze Pferde", "Katzen und weisse Pferde", "Katzen und braune Hasen", "Hunde und weisse Kaninchen"],
     correct: 1,
-    reveal: "Meine Lieblingstiere sind Katzen und weiße Pferde, kuschelig und elegant.",
+    reveal: "Meine Lieblingstiere sind Katzen und weisse Pferde, kuschelig und elegant.",
+    scene: { bg: "#c7ecd9", stickers: ["🐾", "🌿", "🐾"] },
+    fx: {},
   },
   {
     difficulty: "Runde 10 · Besondere Talente",
     text: "Was kann Flavia besonders gut?",
     answers: ["Laufen", "Werfen", "Schwimmen", "Reiten"],
     correct: 2,
-    reveal: "Ich kann besonders gut schwimmen, ins Wasser fühle ich mich einfach richtig wohl.",
+    reveal: "Ich kann besonders gut schwimmen, im Wasser fühle ich mich einfach richtig wohl.",
+    scene: { bg: "#8fd3f5", stickers: ["🌊", "🐬", "🫧"] },
+    fx: { walk: "🏊‍♀️", rain: ["🫧", "🫧", "💦"] },
   },
   {
     difficulty: "Runde 11 · Alltagsschwäche",
@@ -75,13 +97,17 @@ const questions = [
     answers: ["Einkaufen", "Kochen", "Parken", "Früh aufstehen"],
     correct: 2,
     reveal: "Parken, offenbar braucht dafür jedes Auto eine extra Umarmung von mir.",
+    scene: { bg: "#ffd27f", stickers: ["🚗", "🅿️", "🚧"] },
+    fx: { crash: "🚗" },
   },
   {
-    difficulty: "Runde 12 · Ohne Brille",
-    text: "Womit verbessert Flavia ihre Sehschärfe?",
-    answers: ["Mit einer Lesebrille", "Mit Kontaktlinsen", "Mit einer Sonnenbrille", "Mit einer Bildschirmbrille"],
-    correct: 1,
-    reveal: "Mit Kontaktlinsen, praktisch, diskret und ich bin immer bereit für den Blick in die Ferne.",
+    difficulty: "Runde 12 · Heimat",
+    text: "In welcher Stadt lebt Flavia?",
+    answers: ["Basel", "Bern", "Zürich", "Luzern"],
+    correct: 2,
+    reveal: "Zürich! See, Tram, Berge in Sichtweite und immer irgendwo eine Party.",
+    scene: { bg: "#ff8fa8", stickers: ["🇨🇭", "🏔️", "⛲"] },
+    fx: { walk: "🚋", rain: ["🇨🇭", "🧀", "🍫"] },
   },
   {
     difficulty: "Runde 13 · Kindheit",
@@ -89,6 +115,8 @@ const questions = [
     answers: ["Gedichte auswendig lernen", "Tagebuch führen", "Postkarten schreiben", "Zeitungen austragen"],
     correct: 2,
     reveal: "Ich musste als Kind Postkarten schreiben, dieses Detail merkt man sich erst nach echtem Kennenlernen.",
+    scene: { bg: "#f7c8ff", stickers: ["✉️", "📮", "🖊️"] },
+    fx: { fly: "✉️", rain: ["💌", "✉️"] },
   },
   {
     difficulty: "Runde 14 · Inselbuch",
@@ -96,6 +124,8 @@ const questions = [
     answers: ["Krimi", "Fantasy-Romane", "Darkromance-Bücher", "Reiseführer"],
     correct: 2,
     reveal: "Darkromance, auf meiner einsamen Insel darf es ruhig dramatisch werden.",
+    scene: { night: true, stickers: ["🖤", "🥀", "🕯️"] },
+    fx: { dim: true, rain: ["🥀", "🖤", "🌹"] },
   },
   {
     difficulty: "Runde 15 · Familiengeheimnis",
@@ -103,34 +133,44 @@ const questions = [
     answers: ["Für extreme Hobbys", "Für Verschwörungstheorien", "Für laute Festreden", "Für Zaubertricks"],
     correct: 1,
     reveal: "Mein Onkel ist Verschwörungstheoretiker, bei unseren Familientreffen wird es niemals langweilig.",
+    scene: { night: true, stickers: ["👽", "🔭", "👁️"] },
+    fx: { fly: "🛸", pop: "👽" },
   },
   {
     difficulty: "Runde 16 · Heimlicher Wunsch",
     text: "Welchen Spitznamen wünscht sich Flavia heimlich?",
     answers: ["Mondfee", "Flava-Bean", "Flavorite", "Blumen-Chaos"],
     correct: 2,
-    reveal: "„Flavorite“, meinen Wunsch-Spitzname für echte Lieblingsmenschen.",
+    reveal: "„Flavorite“, mein Wunsch-Spitzname für echte Lieblingsmenschen.",
+    scene: { bg: "#ffb3e6", stickers: ["👑", "✨", "💅"] },
+    fx: { rain: ["👑", "✨", "💖"] },
   },
   {
     difficulty: "Runde 17 · Kuscheltier-Wunsch",
     text: "Welches Tier würde Flavia am liebsten adoptieren?",
-    answers: ["Ein Mini-Schwein", "Eine Katze", "Einen Fuchs", "Ein Alpaka"],
+    answers: ["Ein Mini-Schwein", "Eine Katze", "Ein Faultier", "Ein Alpaka"],
     correct: 1,
     reveal: "Eine Katze, kuschelig, eigenständig und garantiert mit eigener Agenda.",
+    scene: { bg: "#ffd0b5", stickers: ["🐾", "🧶", "🐟"] },
+    fx: {},
   },
   {
     difficulty: "Runde 18 · Liebesgeschichte",
     text: "Wo hat Flavia die Liebe ihres Lebens kennengelernt?",
-    answers: ["In einem Restaurant", "Auf dem Oktoberfest", "In einer Kneipe", "Bei einem Konzert"],
+    answers: ["In einem Restaurant", "Auf dem Oktoberfest", "In einer Bar", "Bei einem Konzert"],
     correct: 1,
     reveal: "Auf dem Oktoberfest, zwischen Dirndl, Brezn und meiner Geschichte fürs Leben.",
+    scene: { night: true, stickers: ["🥨", "🍻", "💘"] },
+    fx: { rain: ["🥨", "💘", "🍻", "💘"] },
   },
   {
     difficulty: "Runde 19 · Chaos-Favorit",
-    text: "Wie heißt Flavias Lieblingsmeme?",
+    text: "Wie heisst Flavias Lieblingsmeme?",
     answers: ["Tüdelülelu Oma", "Ich muss raus, Junge", "Ich habe eine neue Tasse", "Getrocknete Bananen"],
     correct: 0,
     reveal: "„Tüdelülelu Oma“, genau mein humorvoll-verrücktes Lieblingsmeme.",
+    scene: { night: true, stickers: ["🪩", "🎶", "😂"] },
+    fx: { dance: "👵", rain: ["🎶", "🎵", "😂"] },
   },
   {
     difficulty: "Runde 20 · Nur für wahre Kenner",
@@ -139,10 +179,12 @@ const questions = [
       "Immer organisiert und ruhig",
       "Laut, aber komplett planlos",
       "Chaos mit Herz",
-      "Nur aufs Äußere bedacht",
+      "Nur aufs Äussere bedacht",
     ],
     correct: 2,
-    reveal: "„Chaos mit Herz“, genau ihr Level. Jetzt kennst du Flavia wirklich.",
+    reveal: "„Chaos mit Herz“, genau mein Level. Jetzt kennst du mich wirklich.",
+    scene: { bg: "#ff5fa2", stickers: ["💥", "💖", "🌪️"] },
+    fx: { burst: true },
   },
 ];
 
@@ -157,7 +199,8 @@ const difficulty = document.querySelector("#difficulty");
 const livesContainer = document.querySelector("#lives");
 const bubble = document.querySelector("#flavia-bubble");
 const bubbleText = document.querySelector("#flavia-comment");
-const catPeek = document.querySelector("#cat-peek");
+const fxLayer = document.querySelector("#fx-layer");
+const sceneStickers = document.querySelector("#scene-stickers");
 const answerSticker = document.querySelector("#answer-sticker");
 const roundDots = document.querySelector("#round-dots");
 const leaderboardScreen = document.querySelector("#leaderboard");
@@ -482,6 +525,145 @@ function handleStart(event) {
   startQuiz();
 }
 
+/* ---------- Szenen & Effekte ---------- */
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DAY_BG = "#ff9cc4";
+
+// Tiere, die auftauchen, sobald sie in einer Antwort oder im Namen vorkommen
+const animalMap = [
+  { re: /katze|kätzchen|kater|büsi|busi/i, emoji: "🐈" },
+  { re: /pferd|schimmel|pony/i, emoji: "🐎", white: /weiss|weiss|schimmel/i },
+  { re: /hund|welpe/i, emoji: "🐕" },
+  { re: /kaninchen|hase|hasen/i, emoji: "🐇" },
+  { re: /schwein/i, emoji: "🐖" },
+  { re: /alpaka|lama/i, emoji: "🦙" },
+  { re: /faultier/i, emoji: "🦥" },
+  { re: /fuchs|füchse/i, emoji: "🦊" },
+  { re: /einhorn/i, emoji: "🦄" },
+  { re: /papagei|vogel/i, emoji: "🦜" },
+];
+
+function animalsIn(text) {
+  return animalMap
+    .filter((animal) => animal.re.test(text))
+    .map((animal) => ({ emoji: animal.emoji, white: Boolean(animal.white && animal.white.test(text)) }));
+}
+
+function fxElement(className, content, lifetime) {
+  const element = document.createElement("span");
+  element.className = `fx ${className}`;
+  element.textContent = content;
+  fxLayer.appendChild(element);
+  window.setTimeout(() => element.remove(), lifetime);
+  return element;
+}
+
+// Tier oder Objekt läuft quer über den Bildschirm
+function fxWalk(emoji, { white = false, delay = 0, reverse = Math.random() < 0.5 } = {}) {
+  if (reduceMotion) return;
+  window.setTimeout(() => {
+    const walker = fxElement(`fx-walk${reverse ? " reverse" : ""}${white ? " white" : ""}`, emoji, 4200);
+    walker.style.bottom = `${8 + Math.random() * 14}%`;
+  }, delay);
+}
+
+function fxFly(emoji) {
+  if (reduceMotion) return;
+  fxElement("fx-fly", emoji, 3200);
+}
+
+function fxPop(emoji, className = "fx-pop") {
+  if (reduceMotion) return;
+  fxElement(className, emoji, 2400);
+}
+
+function fxRain(emojis, amount = 14) {
+  if (reduceMotion) return;
+  for (let index = 0; index < amount; index += 1) {
+    const drop = fxElement("fx-rain", emojis[index % emojis.length], 5200);
+    drop.style.left = `${Math.random() * 100}%`;
+    drop.style.fontSize = `${18 + Math.random() * 18}px`;
+    drop.style.animationDuration = `${2.2 + Math.random() * 1.8}s`;
+    drop.style.animationDelay = `${Math.random() * 0.6}s`;
+    drop.style.setProperty("--drift", `${-80 + Math.random() * 160}px`);
+    drop.style.setProperty("--spin", `${-200 + Math.random() * 400}deg`);
+  }
+}
+
+function fxSprinkle() {
+  if (reduceMotion) return;
+  fxPop("🧂", "fx-shaker");
+  for (let index = 0; index < 60; index += 1) {
+    const grain = fxElement("fx-grain", "", 3200);
+    grain.style.left = `${42 + Math.random() * 16}%`;
+    grain.style.animationDelay = `${0.25 + Math.random() * 1.1}s`;
+    grain.style.setProperty("--drift", `${-140 + Math.random() * 280}px`);
+  }
+}
+
+function fxFlash(kind) {
+  if (reduceMotion) return;
+  fxElement(`fx-flash ${kind}`, "", 1300);
+}
+
+function fxCrash(emoji) {
+  if (reduceMotion) return;
+  fxElement("fx-crash", emoji, 2600);
+  window.setTimeout(() => {
+    fxPop("💥", "fx-pop small");
+    document.querySelector(".question-card").classList.add("bonk");
+    window.setTimeout(() => document.querySelector(".question-card").classList.remove("bonk"), 500);
+  }, 1050);
+}
+
+function runEffects(question, chosenIndex, isCorrect) {
+  const fx = question.fx || {};
+  const chosen = question.answers[chosenIndex];
+  const correctAnswer = question.answers[question.correct];
+
+  // Tiere aus der gewählten Antwort kommen immer, bei richtiger Antwort auch die der Lösung
+  const animals = [...animalsIn(chosen), ...(isCorrect ? [] : animalsIn(correctAnswer))];
+  animals.slice(0, 4).forEach((animal, index) => fxWalk(animal.emoji, { white: animal.white, delay: index * 450 }));
+
+  if (fx.walk) fxWalk(fx.walk);
+  if (fx.fly) fxFly(fx.fly);
+  if (fx.pop) fxPop(fx.pop);
+  if (fx.dance) fxPop(fx.dance, "fx-dance");
+  if (fx.crash) fxCrash(fx.crash);
+  if (fx.sprinkle) fxSprinkle();
+  if (fx.flash) fxFlash(fx.flash);
+  if (fx.dim) fxFlash("dim");
+  if (fx.confetti) createConfetti(24);
+  if (fx.rain) fxRain(fx.rain, isCorrect ? 16 : 8);
+  if (fx.burst) {
+    fxPop("💖", "fx-heart");
+    fxRain(["💖", "💗", "💕", "✨", "💥"], 40);
+  }
+}
+
+function applyScene(scene = {}) {
+  document.body.classList.toggle("night", Boolean(scene.night));
+  document.body.style.setProperty("--scene-bg", scene.night ? "#1d0b1f" : scene.bg || DAY_BG);
+  sceneStickers.innerHTML = "";
+  (scene.stickers || []).forEach((emoji, index) => {
+    const sticker = document.createElement("span");
+    sticker.className = `scene-sticker pos-${index}`;
+    sticker.textContent = emoji;
+    sticker.style.setProperty("--tilt", `${-18 + Math.random() * 36}deg`);
+    sceneStickers.appendChild(sticker);
+  });
+}
+
+function shuffled(items) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[swap]] = [copy[swap], copy[index]];
+  }
+  return copy;
+}
+
 function playTone(kind) {
   if (!soundEnabled) return;
   try {
@@ -513,6 +695,7 @@ function updateStreak() {
 }
 
 function showScreen(screen) {
+  if (screen === welcomeScreen || screen === leaderboardScreen) applyScene({});
   document.querySelectorAll(".screen").forEach((item) => item.classList.remove("active"));
   screen.classList.add("active");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -532,7 +715,6 @@ function startQuiz() {
   document.querySelector("#mode-badge").classList.toggle("practice", !rankedAttempt);
   showScreen(quizScreen);
   renderQuestion();
-  createPetals(7);
 }
 
 function renderLives() {
@@ -570,24 +752,26 @@ function renderQuestion() {
   difficulty.textContent = question.difficulty;
   questionText.textContent = question.text;
   bubble.classList.remove("visible");
-  catPeek.classList.remove("show");
+  applyScene(question.scene);
   answerSticker.className = "answer-sticker";
   renderLives();
   renderRoundDots();
   updateStreak();
 
   answersContainer.innerHTML = "";
-  question.answers.forEach((answer, index) => {
+  // Antworten bei jedem Spiel neu mischen, damit kein Muster entsteht
+  shuffled(question.answers.map((answer, index) => ({ answer, index }))).forEach(({ answer, index }, position) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "answer-button";
     const letter = document.createElement("span");
     letter.className = "answer-letter";
     letter.setAttribute("aria-hidden", "true");
-    letter.textContent = "ABCD"[index];
+    letter.textContent = "ABCD"[position];
     const label = document.createElement("span");
     label.className = "answer-text";
     label.textContent = answer;
+    button.dataset.index = String(index);
     button.append(letter, label);
     button.addEventListener("click", () => chooseAnswer(index));
     answersContainer.appendChild(button);
@@ -599,7 +783,10 @@ function chooseAnswer(index) {
   locked = true;
 
   const question = questions[currentQuestion];
-  const buttons = [...answersContainer.querySelectorAll(".answer-button")];
+  const buttons = [];
+  answersContainer.querySelectorAll(".answer-button").forEach((button) => {
+    buttons[Number(button.dataset.index)] = button;
+  });
   buttons.forEach((button) => {
     button.disabled = true;
   });
@@ -617,9 +804,8 @@ function chooseAnswer(index) {
       "Treffer ins Schwarze. Meine Art ist vielleicht speziell, aber du bist offenbar drin.",
     ];
     bubbleText.textContent = `${goodComments[Math.floor(Math.random() * goodComments.length)]} ${question.reveal}`;
-    answerSticker.textContent = ["Clean getroffen", "Du kennst dein Zeug", "Sicher gegessen", "Nicht schlecht!"][Math.floor(Math.random() * 4)];
+    answerSticker.textContent = ["Mega guet! ✓", "Treffer! 🔥", "Slay! 💖", "Hammer! ✨", "Chapeau! 🎩"][Math.floor(Math.random() * 5)];
     answerSticker.className = "answer-sticker good show";
-    createPetals(4);
     playTone("good");
   } else {
     mistakes += 1;
@@ -634,16 +820,16 @@ function chooseAnswer(index) {
       "Den Punkt schenke ich dir nicht, sorry. Keine Sorge, du bekommst genug Chancen, mich zu überzeugen.",
     ];
     bubbleText.textContent = `${badComments[Math.floor(Math.random() * badComments.length)]} ${question.reveal}`;
-    answerSticker.textContent = ["Voll daneben", "Bei mir wär's anders", "Nicht so schnell", "Cringe, aber süß"][Math.floor(Math.random() * 4)];
+    answerSticker.textContent = ["Oje, nei! 🙈", "Voll daneben 😅", "Cringe, aber süss", "Nope! 🙃", "Hoppla! 🫠"][Math.floor(Math.random() * 5)];
     answerSticker.className = "answer-sticker bad show";
     playTone("bad");
   }
 
   updateStreak();
 
-  const selectedAnswer = question.answers[index];
-  if (/katze|katzen|kätz/i.test(selectedAnswer) || /katze|katzen|kätz/i.test(question.answers[question.correct])) {
-    catPeek.classList.add("show");
+  runEffects(question, index, index === question.correct);
+  if (currentStreak === 3 || currentStreak === 6 || currentStreak === 10) {
+    window.setTimeout(() => fxPop(currentStreak >= 10 ? "👑" : "🔥", "fx-pop small corner"), 500);
   }
 
   renderLives();
@@ -659,10 +845,12 @@ function chooseAnswer(index) {
     } else {
       renderQuestion();
     }
-  }, 2200);
+  }, 2600);
 }
 
 function showResult() {
+  applyScene({ night: true });
+  sceneStickers.innerHTML = "";
   showScreen(resultScreen);
   const durationMs = Date.now() - quizStartedAt;
   document.querySelector("#result-player").textContent = playerName;
@@ -731,7 +919,7 @@ function showResult() {
   document.querySelector("#recognition").textContent = result.recognition;
   const finalMessages = {
     perfect: "Du hast mich wirklich komplett erwischt. Nicht mit Glück, mit Aufmerksamkeit. Das ist fast schon ein bisschen gefährlich.",
-    high: "Du kennst meinen Stil, meine Geschichten und einen großen Teil von mir. Ein paar Details fehlen noch, aber wir sind auf einem sehr guten Weg.",
+    high: "Du kennst meinen Stil, meine Geschichten und einen grossen Teil von mir. Ein paar Details fehlen noch, aber wir sind auf einem sehr guten Weg.",
     medium: "Du kennst mich inzwischen besser als beim ersten Blick. Für die richtig persönlichen Storys gibt es aber definitiv noch Gespräche.",
     low: "Du hast gerade erst gesehen, wie vielseitig ich sein kann. Das war erst die erste Runde von uns beiden.",
   };
@@ -747,8 +935,8 @@ function showResult() {
       ? { name: playerName, score, total: questions.length, duration_ms: durationMs }
       : null,
   );
-  createConfetti(percentage >= 75 ? 28 : 16);
-  createPetals(24);
+  createConfetti(percentage >= 75 ? 34 : 18);
+  fxRain(percentage >= 75 ? ["🪩", "✨", "💖", "🥂"] : ["🪩", "✨", "🙈"], percentage >= 75 ? 22 : 10);
   playTone(percentage >= 75 ? "good" : "result");
 }
 
@@ -804,6 +992,50 @@ function createPetals(amount) {
 }
 
 playerForm.addEventListener("submit", handleStart);
+
+// Sticker auf der Startseite: antippen und sie machen Quatsch
+document.querySelectorAll(".sticker-cloud .sticker").forEach((sticker) => {
+  sticker.addEventListener("click", () => {
+    sticker.classList.remove("boing");
+    void sticker.offsetWidth;
+    sticker.classList.add("boing");
+    const emoji = sticker.dataset.fx;
+    const animal = animalMap.find((entry) => entry.emoji === emoji);
+    if (emoji === "🧂") fxSprinkle();
+    else if (emoji === "🚋") fxWalk("🚋");
+    else if (emoji === "🪩") fxRain(["🪩", "✨", "💖", "🥂"], 18);
+    else if (animal) fxWalk(emoji, { white: sticker.classList.contains("white-horse") });
+    else fxRain([emoji, "✨"], 12);
+    playTone("result");
+  });
+});
+
+// Eigenheiten beim Namen: Tiere tauchen auf, Flavia erkennt sich selbst
+const nameHint = document.querySelector("#name-hint");
+const seenNameAnimals = new Set();
+let nameHintTimer = 0;
+nameInput.addEventListener("input", () => {
+  window.clearTimeout(nameHintTimer);
+  nameHintTimer = window.setTimeout(() => {
+    const value = nameInput.value.trim();
+    animalsIn(value).forEach((animal) => {
+      if (seenNameAnimals.has(animal.emoji)) return;
+      seenNameAnimals.add(animal.emoji);
+      fxWalk(animal.emoji, { white: animal.white });
+    });
+    let hint = "";
+    if (/^flavia\b/i.test(value)) {
+      hint = "Flavia?! Selber spielen ist geschummelt 😏";
+      fxPop("😏", "fx-pop small");
+    } else if (/aromat/i.test(value)) {
+      hint = "Ein Name mit Aromat? Respekt. 🧂";
+      fxSprinkle();
+    } else if (animalsIn(value).length) {
+      hint = "Oh, Tierbesuch! 🐾";
+    }
+    nameHint.textContent = hint;
+  }, 350);
+});
 playerForm.addEventListener("change", (event) => {
   if (event.target.name === "mode") modeError.textContent = "";
 });
