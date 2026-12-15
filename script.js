@@ -2,22 +2,22 @@
 // fx: Eigenheit, die nach der Antwort abläuft
 const questions = [
   {
-    difficulty: "Runde 1 · Leichtes Kennenlernen",
+    difficulty: "Runde 1 · Zum Aufwärmen",
+    text: "In welcher Stadt lebt Flavia?",
+    answers: ["Basel", "Bern", "Zürich", "Luzern"],
+    correct: 2,
+    reveal: "Zürich! See, Tram, Berge in Sichtweite und immer irgendwo eine Party.",
+    scene: { bg: "#ff8fa8", stickers: ["🇨🇭", "🏔️", "⛲"] },
+    fx: { walk: "🚋", rain: ["🇨🇭", "🧀", "🍫"] },
+  },
+  {
+    difficulty: "Runde 2 · Beruf",
     text: "Was macht Flavia beruflich?",
     answers: ["Lehrerin", "Buchhalterin", "Erzieherin", "Personaltrainerin"],
     correct: 0,
     reveal: "Ich bin Lehrerin, ein bisschen Weisheit, ein bisschen Chaos.",
     scene: { bg: "#ff9cc4", stickers: ["🍎", "📚", "✏️"] },
     fx: { rain: ["🍎", "📚", "✏️"] },
-  },
-  {
-    difficulty: "Runde 2 · Alltag",
-    text: "Welche Klasse unterrichtet Flavia?",
-    answers: ["4. Klasse", "5. Klasse", "6. Klasse", "7. Klasse"],
-    correct: 2,
-    reveal: "Die sechste Klasse! Dort trifft meine Kreativität auf grosse Pausenhof-Dramen.",
-    scene: { bg: "#ffb38a", stickers: ["🎒", "📐", "🔔"] },
-    fx: { pop: "🔔", rain: ["📐", "✏️"] },
   },
   {
     difficulty: "Runde 3 · Stil",
@@ -29,52 +29,7 @@ const questions = [
     fx: { flash: "pink", rain: ["💖", "🎀", "🌸"] },
   },
   {
-    difficulty: "Runde 4 · Freizeit",
-    text: "Was macht Flavia am liebsten in ihrer Freizeit?",
-    answers: ["Sport", "Gaming", "Basteln", "Fotografieren"],
-    correct: 2,
-    reveal: "Ich bastle am liebsten, aus Papier, Ideen und ein bisschen Chaos entstehen meine Lieblingsstücke.",
-    scene: { bg: "#d9c2ff", stickers: ["✂️", "🖍️", "🧵"] },
-    fx: { confetti: true, rain: ["✂️", "🖍️"] },
-  },
-  {
-    difficulty: "Runde 5 · Lieblingsmarke",
-    text: "Welche Marke liebt Flavia am meisten?",
-    answers: ["Nike", "Puma", "Adidas", "New Balance"],
-    correct: 2,
-    reveal: "Adidas! Meine Lieblingsmarke ist bequem, sportlich und trotzdem alltagstauglich.",
-    scene: { bg: "#a9d8ff", stickers: ["👟", "🧢", "⚡"] },
-    fx: { walk: "👟" },
-  },
-  {
-    difficulty: "Runde 6 · Snackpause",
-    text: "Welchen salzigen Snack isst Flavia am liebsten?",
-    answers: ["Salzbrezeln", "Essiggurken", "Kartoffelchips", "Popcorn"],
-    correct: 1,
-    reveal: "Essiggurken! Sauer macht lustig. Nur an Schoggi-Tagen gewinnt ausnahmsweise Süsses.",
-    scene: { bg: "#b8f0b0", stickers: ["🥒", "🫙", "🥨"] },
-    fx: { rain: ["🥒", "🥒", "🫒"] },
-  },
-  {
-    difficulty: "Runde 7 · Geschmack",
-    text: "Welches Gewürz gehört zu Flavias Favoriten?",
-    answers: ["Paprika edelsüss", "Aromat", "Curry", "Knoblauchpulver"],
-    correct: 1,
-    reveal: "Aromat auf alles. Das ist kein Gewürz, das ist eine Lebenseinstellung!",
-    scene: { bg: "#ffe46b", stickers: ["🧂", "💛", "🍟"] },
-    fx: { shake: "🧂", sprinkle: true },
-  },
-  {
-    difficulty: "Runde 8 · Persönlicher Stil",
-    text: "Wie viele Tattoos hat Flavia?",
-    answers: ["6 Tattoos", "9 Tattoos", "12 Tattoos", "15 Tattoos"],
-    correct: 2,
-    reveal: "Ich habe 12 Tattoos, meine Haut ist eine kleine persönliche Galerie.",
-    scene: { bg: "#ffa3a3", stickers: ["🖋️", "🌙", "⭐"] },
-    fx: { rain: ["🖋️", "⭐", "🌙", "🦋"] },
-  },
-  {
-    difficulty: "Runde 9 · Tierliebe",
+    difficulty: "Runde 4 · Tierliebe",
     text: "Welche beiden Tiere gehören zu Flavias Favoriten?",
     answers: ["Hunde und schwarze Pferde", "Katzen und weisse Pferde", "Katzen und braune Hasen", "Hunde und weisse Kaninchen"],
     correct: 1,
@@ -83,7 +38,43 @@ const questions = [
     fx: {},
   },
   {
-    difficulty: "Runde 10 · Besondere Talente",
+    difficulty: "Runde 5 · Alltag",
+    text: "Welche Klasse unterrichtet Flavia?",
+    answers: ["4. Klasse", "5. Klasse", "6. Klasse", "7. Klasse"],
+    correct: 2,
+    reveal: "Die sechste Klasse! Dort trifft meine Kreativität auf grosse Pausenhof-Dramen.",
+    scene: { bg: "#ffb38a", stickers: ["🎒", "📐", "🔔"] },
+    fx: { pop: "🔔", rain: ["📐", "✏️"] },
+  },
+  {
+    difficulty: "Runde 6 · Freizeit",
+    text: "Was macht Flavia am liebsten in ihrer Freizeit?",
+    answers: ["Sport", "Gaming", "Basteln", "Fotografieren"],
+    correct: 2,
+    reveal: "Ich bastle am liebsten, aus Papier, Ideen und ein bisschen Chaos entstehen meine Lieblingsstücke.",
+    scene: { bg: "#d9c2ff", stickers: ["✂️", "🖍️", "🧵"] },
+    fx: { confetti: true, rain: ["✂️", "🖍️"] },
+  },
+  {
+    difficulty: "Runde 7 · Lieblingsmarke",
+    text: "Welche Marke liebt Flavia am meisten?",
+    answers: ["Nike", "Puma", "Adidas", "New Balance"],
+    correct: 2,
+    reveal: "Adidas! Meine Lieblingsmarke ist bequem, sportlich und trotzdem alltagstauglich.",
+    scene: { bg: "#a9d8ff", stickers: ["👟", "🧢", "⚡"] },
+    fx: { walk: "👟" },
+  },
+  {
+    difficulty: "Runde 8 · Geschmack",
+    text: "Welches Gewürz gehört zu Flavias Favoriten?",
+    answers: ["Paprika edelsüss", "Aromat", "Curry", "Knoblauchpulver"],
+    correct: 1,
+    reveal: "Aromat auf alles. Das ist kein Gewürz, das ist eine Lebenseinstellung!",
+    scene: { bg: "#ffe46b", stickers: ["🧂", "💛", "🍟"] },
+    fx: { shake: "🧂", sprinkle: true },
+  },
+  {
+    difficulty: "Runde 9 · Besondere Talente",
     text: "Was kann Flavia besonders gut?",
     answers: ["Laufen", "Werfen", "Schwimmen", "Reiten"],
     correct: 2,
@@ -92,7 +83,25 @@ const questions = [
     fx: { walk: "🏊‍♀️", rain: ["🫧", "🫧", "💦"] },
   },
   {
-    difficulty: "Runde 11 · Alltagsschwäche",
+    difficulty: "Runde 10 · Snackpause",
+    text: "Welchen salzigen Snack isst Flavia am liebsten?",
+    answers: ["Salzbrezeln", "Essiggurken", "Kartoffelchips", "Popcorn"],
+    correct: 1,
+    reveal: "Essiggurken! Sauer macht lustig. Nur an Schoggi-Tagen gewinnt ausnahmsweise Süsses.",
+    scene: { bg: "#b8f0b0", stickers: ["🥒", "🫙", "🥨"] },
+    fx: { rain: ["🥒", "🥒", "🫒"] },
+  },
+  {
+    difficulty: "Runde 11 · Kuscheltier-Wunsch",
+    text: "Welches Tier würde Flavia am liebsten adoptieren?",
+    answers: ["Ein Mini-Schwein", "Eine Katze", "Ein Faultier", "Ein Alpaka"],
+    correct: 1,
+    reveal: "Eine Katze, kuschelig, eigenständig und garantiert mit eigener Agenda.",
+    scene: { bg: "#ffd0b5", stickers: ["🐾", "🧶", "🐟"] },
+    fx: {},
+  },
+  {
+    difficulty: "Runde 12 · Alltagsschwäche",
     text: "Welche alltägliche Fähigkeit fällt Flavia besonders schwer?",
     answers: ["Einkaufen", "Kochen", "Parken", "Früh aufstehen"],
     correct: 2,
@@ -101,22 +110,13 @@ const questions = [
     fx: { crash: "🚗" },
   },
   {
-    difficulty: "Runde 12 · Heimat",
-    text: "In welcher Stadt lebt Flavia?",
-    answers: ["Basel", "Bern", "Zürich", "Luzern"],
+    difficulty: "Runde 13 · Persönlicher Stil",
+    text: "Wie viele Tattoos hat Flavia?",
+    answers: ["6 Tattoos", "9 Tattoos", "12 Tattoos", "15 Tattoos"],
     correct: 2,
-    reveal: "Zürich! See, Tram, Berge in Sichtweite und immer irgendwo eine Party.",
-    scene: { bg: "#ff8fa8", stickers: ["🇨🇭", "🏔️", "⛲"] },
-    fx: { walk: "🚋", rain: ["🇨🇭", "🧀", "🍫"] },
-  },
-  {
-    difficulty: "Runde 13 · Kindheit",
-    text: "Welche Aufgabe musste Flavia als Kind erledigen?",
-    answers: ["Gedichte auswendig lernen", "Tagebuch führen", "Postkarten schreiben", "Zeitungen austragen"],
-    correct: 2,
-    reveal: "Ich musste als Kind Postkarten schreiben, dieses Detail merkt man sich erst nach echtem Kennenlernen.",
-    scene: { bg: "#f7c8ff", stickers: ["✉️", "📮", "🖊️"] },
-    fx: { fly: "✉️", rain: ["💌", "✉️"] },
+    reveal: "Ich habe 12 Tattoos, meine Haut ist eine kleine persönliche Galerie.",
+    scene: { bg: "#ffa3a3", stickers: ["🖋️", "🌙", "⭐"] },
+    fx: { rain: ["🖋️", "⭐", "🌙", "🦋"] },
   },
   {
     difficulty: "Runde 14 · Inselbuch",
@@ -128,13 +128,13 @@ const questions = [
     fx: { dim: true, rain: ["🥀", "🖤", "🌹"] },
   },
   {
-    difficulty: "Runde 15 · Familiengeheimnis",
-    text: "Wofür ist Flavias Onkel besonders bekannt?",
-    answers: ["Für extreme Hobbys", "Für Verschwörungstheorien", "Für laute Festreden", "Für Zaubertricks"],
+    difficulty: "Runde 15 · Liebesgeschichte",
+    text: "Wo hat Flavia die Liebe ihres Lebens kennengelernt?",
+    answers: ["In einem Restaurant", "Auf dem Oktoberfest", "In einer Bar", "Bei einem Konzert"],
     correct: 1,
-    reveal: "Mein Onkel ist Verschwörungstheoretiker, bei unseren Familientreffen wird es niemals langweilig.",
-    scene: { night: true, stickers: ["👽", "🔭", "👁️"] },
-    fx: { fly: "🛸", pop: "👽" },
+    reveal: "Auf dem Oktoberfest, zwischen Dirndl, Brezn und meiner Geschichte fürs Leben.",
+    scene: { night: true, stickers: ["🥨", "🍻", "💘"] },
+    fx: { rain: ["🥨", "💘", "🍻", "💘"] },
   },
   {
     difficulty: "Runde 16 · Heimlicher Wunsch",
@@ -146,31 +146,31 @@ const questions = [
     fx: { rain: ["👑", "✨", "💖"] },
   },
   {
-    difficulty: "Runde 17 · Kuscheltier-Wunsch",
-    text: "Welches Tier würde Flavia am liebsten adoptieren?",
-    answers: ["Ein Mini-Schwein", "Eine Katze", "Ein Faultier", "Ein Alpaka"],
-    correct: 1,
-    reveal: "Eine Katze, kuschelig, eigenständig und garantiert mit eigener Agenda.",
-    scene: { bg: "#ffd0b5", stickers: ["🐾", "🧶", "🐟"] },
-    fx: {},
-  },
-  {
-    difficulty: "Runde 18 · Liebesgeschichte",
-    text: "Wo hat Flavia die Liebe ihres Lebens kennengelernt?",
-    answers: ["In einem Restaurant", "Auf dem Oktoberfest", "In einer Bar", "Bei einem Konzert"],
-    correct: 1,
-    reveal: "Auf dem Oktoberfest, zwischen Dirndl, Brezn und meiner Geschichte fürs Leben.",
-    scene: { night: true, stickers: ["🥨", "🍻", "💘"] },
-    fx: { rain: ["🥨", "💘", "🍻", "💘"] },
-  },
-  {
-    difficulty: "Runde 19 · Chaos-Favorit",
+    difficulty: "Runde 17 · Chaos-Favorit",
     text: "Wie heisst Flavias Lieblingsmeme?",
     answers: ["Tüdelülelu Oma", "Ich muss raus, Junge", "Ich habe eine neue Tasse", "Getrocknete Bananen"],
     correct: 0,
     reveal: "„Tüdelülelu Oma“, genau mein humorvoll-verrücktes Lieblingsmeme.",
     scene: { night: true, stickers: ["🪩", "🎶", "😂"] },
     fx: { dance: "👵", rain: ["🎶", "🎵", "😂"] },
+  },
+  {
+    difficulty: "Runde 18 · Familiengeheimnis",
+    text: "Wofür ist Flavias Onkel besonders bekannt?",
+    answers: ["Für extreme Hobbys", "Für Verschwörungstheorien", "Für laute Festreden", "Für Zaubertricks"],
+    correct: 1,
+    reveal: "Mein Onkel ist Verschwörungstheoretiker, bei unseren Familientreffen wird es niemals langweilig.",
+    scene: { night: true, stickers: ["👽", "🔭", "👁️"] },
+    fx: { fly: "🛸", pop: "👽" },
+  },
+  {
+    difficulty: "Runde 19 · Kindheit",
+    text: "Welche Aufgabe musste Flavia als Kind erledigen?",
+    answers: ["Gedichte auswendig lernen", "Tagebuch führen", "Postkarten schreiben", "Zeitungen austragen"],
+    correct: 2,
+    reveal: "Ich musste als Kind Postkarten schreiben, dieses Detail merkt man sich erst nach echtem Kennenlernen.",
+    scene: { bg: "#f7c8ff", stickers: ["✉️", "📮", "🖊️"] },
+    fx: { fly: "✉️", rain: ["💌", "✉️"] },
   },
   {
     difficulty: "Runde 20 · Nur für wahre Kenner",
@@ -200,6 +200,7 @@ const livesContainer = document.querySelector("#lives");
 const bubble = document.querySelector("#flavia-bubble");
 const bubbleText = document.querySelector("#flavia-comment");
 const fxLayer = document.querySelector("#fx-layer");
+const nextButton = document.querySelector("#next-button");
 const sceneStickers = document.querySelector("#scene-stickers");
 const answerSticker = document.querySelector("#answer-sticker");
 const roundDots = document.querySelector("#round-dots");
@@ -560,11 +561,19 @@ function fxElement(className, content, lifetime) {
 }
 
 // Tier oder Objekt läuft quer über den Bildschirm
+// Emojis, die je nach Gerät nach rechts statt nach links schauen
+const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+const facesRight = new Set(isApple ? ["👟"] : []);
+
 function fxWalk(emoji, { white = false, delay = 0, reverse = Math.random() < 0.5 } = {}) {
   if (reduceMotion) return;
   window.setTimeout(() => {
-    const walker = fxElement(`fx-walk${reverse ? " reverse" : ""}${white ? " white" : ""}`, emoji, 4200);
-    walker.style.bottom = `${8 + Math.random() * 14}%`;
+    const walker = fxElement(
+      `fx-walk${reverse ? " reverse" : ""}${white ? " white" : ""}${facesRight.has(emoji) ? " faces-right" : ""}`,
+      emoji,
+      4200,
+    );
+    walker.style.bottom = `${24 + Math.random() * 10}%`;
   }, delay);
 }
 
@@ -752,6 +761,7 @@ function renderQuestion() {
   difficulty.textContent = question.difficulty;
   questionText.textContent = question.text;
   bubble.classList.remove("visible");
+  nextButton.classList.remove("show");
   applyScene(question.scene);
   answerSticker.className = "answer-sticker";
   renderLives();
@@ -836,16 +846,26 @@ function chooseAnswer(index) {
   bubble.classList.add("visible");
 
   const run = quizRun;
-  window.setTimeout(() => {
+  let advanced = false;
+  const advance = () => {
     // Quiz wurde inzwischen abgebrochen oder neu gestartet
-    if (run !== quizRun || !quizScreen.classList.contains("active")) return;
+    if (advanced || run !== quizRun || !quizScreen.classList.contains("active")) return;
+    advanced = true;
+    nextButton.classList.remove("show");
     currentQuestion += 1;
     if (mistakes >= 3 || currentQuestion >= questions.length) {
       showResult();
     } else {
       renderQuestion();
     }
-  }, 2600);
+  };
+  nextButton.onclick = advance;
+  nextButton.textContent = mistakes >= 3 || currentQuestion + 1 >= questions.length ? "Zum Ergebnis →" : "Weiter →";
+  // Nach 2,2 s darf man selbst weiter, sonst geht es nach 7 s automatisch weiter
+  window.setTimeout(() => {
+    if (!advanced && run === quizRun) nextButton.classList.add("show");
+  }, 2200);
+  window.setTimeout(advance, 7000);
 }
 
 function showResult() {
