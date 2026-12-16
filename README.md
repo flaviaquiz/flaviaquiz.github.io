@@ -11,6 +11,7 @@ Ein pinkes, animiertes Freundinnen-Quiz mit 20 Runden, Namenseingabe und gemeins
   jede Frage hat eigene Hintergrundfarbe, Sticker und einen eigenen Effekt (`scene` und `fx` in `script.js`).
 - Tiere aus Antworten oder dem Namen laufen über den Bildschirm, die Sticker auf der Startseite lassen sich antippen.
 - Antworten werden bei jedem Spiel neu gemischt.
+- Konfetti-Effekte mit [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC-Lizenz, liegt in `vendor/`).
 
 ## Lokal starten
 

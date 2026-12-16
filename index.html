@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ff9cc4" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Flavia Quiz</title>
-    <meta name="description" content="Wie gut kennst du Flavia wirklich? 20 Runden, eine Rangliste. Trau dich!" />
+    <title>Flavias Quiz</title>
+    <meta name="description" content="Wie gut kennst du mich wirklich? 20 Fragen, 3 Leben, 1 Rangliste. xoxo, Flavia" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Flavia Quiz ♡" />
-    <meta property="og:description" content="Wie gut kennst du Flavia wirklich? 20 Runden, eine Rangliste. Trau dich!" />
+    <meta property="og:title" content="Flavias Quiz ♡" />
+    <meta property="og:description" content="Wie gut kennst du mich wirklich? 20 Fragen, 3 Leben, 1 Rangliste. xoxo, Flavia" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gochi+Hand&family=Pacifico&family=Nunito:wght@500;600;700;800;900&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=swissparty-2" />
+    <link rel="stylesheet" href="styles.css?v=flavia-3" />
   </head>
   <body>
     <div class="petals" aria-hidden="true"></div>
@@ -36,10 +36,12 @@
         </div>
 
         <div class="swiss-flag" aria-hidden="true"></div>
-        <p class="eyebrow">Grüezi! Bereit für...</p>
-        <h1 id="welcome-title">Flavia <em>Quiz</em></h1>
+        <p class="eyebrow">Hoi du! Willkommen in...</p>
+        <h1 id="welcome-title"><span class="title-word">Flavias</span> <em class="title-word">Quiz</em></h1>
         <p class="welcome-copy">
-          Wie gut kennst du Zürichs lauteste Lachmaschine wirklich? 😂
+          Ich bin Flavia: Lehrerin, Aromat-Junkie und Chaos mit Herz. 💖
+          Mal schauen, wie gut du mich wirklich kennst!
+          <span class="signature">xoxo, Flavia</span>
           <small>20 Runden · 3 Leben · 1 Rangliste</small>
         </p>
 
@@ -141,18 +143,19 @@
       </section>
 
       <section id="result" class="screen result-screen" aria-labelledby="result-title">
+        <div class="spotlights" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="result-confetti" aria-hidden="true"></div>
         <header class="quiz-header">
           <button class="brand-button" id="result-home-button" type="button" aria-label="Zurück zum Start">
             F<span>♡</span>
           </button>
-          <p class="result-heading">Ergebnis</p>
+          <p class="result-heading">Mein Urteil</p>
           <div class="tiny-heart" aria-hidden="true">♥</div>
         </header>
 
         <div class="result-card">
-          <div class="avatar disco" aria-hidden="true"><span class="disco-ball"></span></div>
-          <p class="result-player">Ergebnis von <strong id="result-player"></strong></p>
+          <div class="avatar flavia-badge" aria-hidden="true"><span class="badge-crown">👑</span>F</div>
+          <p class="result-player">Für <strong id="result-player"></strong> 💌</p>
           <p class="result-kicker" id="result-kicker">Verrückt! Du kennst mich...</p>
           <h2 id="result-title">Fast perfekt!</h2>
 
@@ -235,7 +238,7 @@
         <div class="board-card board-card-full">
           <div class="board-hero">
             <span class="board-crown" aria-hidden="true">♛</span>
-            <h2 id="leaderboard-title">Wer kennt Flavia am besten?</h2>
+            <h2 id="leaderboard-title">Wer kennt mich am besten?</h2>
             <p>Gezählt wird der beste gewertete Versuch pro Name. Bei Gleichstand gewinnt, wer schneller war.</p>
           </div>
           <div class="podium" id="podium" aria-hidden="true"></div>
@@ -245,7 +248,8 @@
       </section>
     </main>
 
+    <script src="vendor/confetti.js"></script>
     <script src="config.js?v=1"></script>
-    <script src="script.js?v=swissparty-2"></script>
+    <script src="script.js?v=flavia-3"></script>
   </body>
 </html>
