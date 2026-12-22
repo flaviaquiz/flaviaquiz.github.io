@@ -211,9 +211,14 @@ let mistakes = 0;
 let locked = false;
 let currentStreak = 0;
 let bestStreak = 0;
-let audioContext = null;
-let soundEnabled = true;
 let playerName = "";
+let answerHistory = [];
+let lastCorrectPosition = -1;
+let newRecord = false;
+let pendingAdvance = null;
+let autoTimer = 0;
+let showTimer = 0;
+let savingEntry = false;
 let rankedAttempt = false;
 let quizStartedAt = 0;
 let quizRun = 0;
@@ -399,11 +404,49 @@ async function openLeaderboard(fromScreen) {
   await loadFullLeaderboard();
 }
 
+function showSkeleton(list, rows = 4) {
+  list.innerHTML = "";
+  for (let i = 0; i < rows; i += 1) {
+    const row = document.createElement("li");
+    row.className = "board-row skeleton";
+    row.setAttribute("aria-hidden", "true");
+    list.appendChild(row);
+  }
+}
+
+function retryButton(onClick) {
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "text-button small";
+  retry.textContent = "Nochmal versuchen ↻";
+  retry.addEventListener("click", onClick);
+  return retry;
+}
+
+function offlineText() {
+  return navigator.onLine === false ? "Du bist gerade offline. " : "";
+}
+
+// "Noch X Punkte bis Platz N": Vergleich ohne eigenen Eintrag
+function chaseMessage(ranked, name, points) {
+  const key = normalizeName(name);
+  const others = ranked.filter((entry) => normalizeName(entry.name) !== key);
+  const ahead = others.filter((entry) => entry.score > points);
+  const place = ahead.length + 1;
+  if (others.length === 0) return "Du bist die erste Person in der Rangliste! 👑";
+  if (place === 1) return rankedAttempt ? "Platz 1! Alle anderen müssen jetzt dich schlagen. 👑" : `Damit wärst du auf Platz 1! Jetzt gewertet probieren? 👑`;
+  const target = ahead[ahead.length - 1];
+  const diff = target.score - points;
+  const lead = rankedAttempt ? "" : `Damit wärst du auf Platz ${place}. `;
+  return `${lead}Noch ${diff} ${diff === 1 ? "Punkt" : "Punkte"} bis Platz ${place - 1}. Schlag ${target.name}! 🔥`;
+}
+
 async function loadFullLeaderboard() {
   const status = document.querySelector("#board-status");
   const list = document.querySelector("#board-list");
-  status.className = "board-status";
+  status.className = "board-status loading";
   status.textContent = "Rangliste wird geladen…";
+  showSkeleton(list);
   try {
     const ranked = rankEntries(await leaderboardStore.list());
     renderPodium(ranked);
@@ -421,8 +464,12 @@ async function loadFullLeaderboard() {
     renderPodium([]);
     list.innerHTML = "";
     status.className = "board-status error";
-    status.textContent = "Die Rangliste ist gerade nicht erreichbar. Bitte später nochmal versuchen.";
+    status.textContent = `${offlineText()}Die Rangliste ist gerade nicht erreichbar. `;
+    status.appendChild(retryButton(loadFullLeaderboard));
   }
+  if (!status.classList.contains("error")) status.classList.remove("loading");
+  const me = list.querySelector(".me");
+  if (me && !reduceMotion) me.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 async function saveAndShowResultBoard(entry) {
@@ -431,20 +478,20 @@ async function saveAndShowResultBoard(entry) {
   status.className = "board-status";
   list.innerHTML = "";
 
+  showSkeleton(list, 3);
   if (entry) {
+    if (savingEntry) return;
+    savingEntry = true;
     status.textContent = "Dein Ergebnis wird eingetragen…";
     try {
       await leaderboardStore.add(entry);
       lastEntry = entry;
     } catch (_) {
+      savingEntry = false;
+      list.innerHTML = "";
       status.className = "board-status error";
-      status.textContent = "Dein Ergebnis konnte nicht gespeichert werden. ";
-      const retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "text-button small";
-      retry.textContent = "Nochmal versuchen";
-      retry.addEventListener("click", () => saveAndShowResultBoard(entry));
-      status.appendChild(retry);
+      status.textContent = `${offlineText()}Dein Ergebnis konnte nicht gespeichert werden. `;
+      status.appendChild(retryButton(() => saveAndShowResultBoard(entry)));
       return;
     }
   } else {
@@ -454,6 +501,7 @@ async function saveAndShowResultBoard(entry) {
   try {
     const ranked = rankEntries(await leaderboardStore.list());
     const meIndex = renderBoardList(list, ranked, { limit: 5, meName: entry ? entry.name : "" });
+    document.querySelector("#result-chase").textContent = chaseMessage(ranked, playerName, score);
     if (entry) {
       const myBest = ranked[meIndex];
       const improved = myBest && myBest.score === entry.score && myBest.duration_ms === entry.duration_ms;
@@ -467,10 +515,12 @@ async function saveAndShowResultBoard(entry) {
         (ranked.length === 0 ? " Die Rangliste ist noch leer." : "");
     }
   } catch (_) {
+    list.innerHTML = "";
     status.className = "board-status error";
     status.textContent = entry
-      ? "Gespeichert! Die Rangliste kann gerade aber nicht geladen werden."
-      : "Die Rangliste ist gerade nicht erreichbar.";
+      ? `${offlineText()}Gespeichert! Die Rangliste kann gerade aber nicht geladen werden. `
+      : `${offlineText()}Die Rangliste ist gerade nicht erreichbar. `;
+    status.appendChild(retryButton(() => saveAndShowResultBoard(null)));
   }
 }
 
@@ -703,52 +753,225 @@ function shuffled(items) {
   return copy;
 }
 
-function playTone(kind) {
-  if (!soundEnabled) return;
-  try {
-    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    const now = audioContext.currentTime;
-    const notes = kind === "good" ? [523.25, 659.25, 783.99] : kind === "bad" ? [220, 196] : [392, 523.25];
-    notes.forEach((frequency, index) => {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      oscillator.type = kind === "bad" ? "triangle" : "sine";
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, now + index * 0.07);
-      gain.gain.exponentialRampToValueAtTime(0.055, now + index * 0.07 + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.07 + 0.16);
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-      oscillator.start(now + index * 0.07);
-      oscillator.stop(now + index * 0.07 + 0.18);
-    });
-  } catch (_) {
-    soundEnabled = false;
+/* ---------- Klang: kleine Web-Audio-Engine, keine Dateien ---------- */
+
+const Sound = (() => {
+  const KEY = "flaviaQuizSound";
+  let enabled = true;
+  try { enabled = localStorage.getItem(KEY) !== "off"; } catch (_) {}
+  let ctx = null;
+  let master = null;
+  let voices = 0;
+  let noise = null;
+
+  function context() {
+    if (!enabled) return null;
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -16;
+        limiter.ratio.value = 8;
+        master = ctx.createGain();
+        master.gain.value = 0.55;
+        master.connect(limiter);
+        limiter.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended" && !document.hidden) ctx.resume();
+      return ctx;
+    } catch (_) {
+      return null;
+    }
   }
+
+  // Marimba-artiger Ton: Grundton + kurzer Oberton, saubere Hüllkurve gegen Knackser
+  function tone(freq, at = 0, { dur = 0.38, vol = 0.2, type = "sine", glide = 1, overtone = 0.16 } = {}) {
+    const c = context();
+    if (!c || voices > 16) return;
+    const t = c.currentTime + 0.01 + at;
+    const env = c.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    env.connect(master);
+    [[1, type, 1, dur], [4, "sine", overtone, dur * 0.35]].forEach(([ratio, wave, level, length]) => {
+      if (!level) return;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq * ratio, t);
+      if (glide !== 1) osc.frequency.exponentialRampToValueAtTime(freq * ratio * glide, t + length);
+      g.gain.setValueAtTime(level, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      osc.connect(g);
+      g.connect(env);
+      osc.start(t);
+      osc.stop(t + length + 0.03);
+      voices += 1;
+      osc.onended = () => { voices -= 1; };
+    });
+  }
+
+  function hit(at, vol = 0.12) {
+    const c = context();
+    if (!c) return;
+    if (!noise) {
+      noise = c.createBuffer(1, c.sampleRate * 0.2, c.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    }
+    const t = c.currentTime + 0.01 + at;
+    const src = c.createBufferSource();
+    const band = c.createBiquadFilter();
+    const env = c.createGain();
+    src.buffer = noise;
+    band.type = "bandpass";
+    band.frequency.value = 1800;
+    band.Q.value = 0.9;
+    env.gain.setValueAtTime(vol, t);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    src.connect(band);
+    band.connect(env);
+    env.connect(master);
+    src.start(t);
+    src.stop(t + 0.1);
+  }
+
+  const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98];
+  return {
+    get enabled() { return enabled; },
+    unlock() { context(); },
+    setEnabled(value) {
+      enabled = value;
+      try { localStorage.setItem(KEY, value ? "on" : "off"); } catch (_) {}
+      if (!value && ctx) ctx.suspend();
+      if (value) context();
+    },
+    suspend() { if (ctx && ctx.state === "running") ctx.suspend(); },
+    resume() { if (enabled && ctx && ctx.state === "suspended") ctx.resume(); },
+    tap() { tone(1400, 0, { dur: 0.05, vol: 0.05, type: "triangle", overtone: 0 }); },
+    // Combo-Tonleiter: jede Serie klettert eine Stufe höher (mit Deckel)
+    good(streak = 1) {
+      const step = Math.min(Math.max(streak - 1, 0), scale.length - 2);
+      tone(scale[step], 0, { vol: 0.2 });
+      tone(scale[step + 1] * 1.5 > 2000 ? scale[step + 1] : scale[step] * 1.5, 0.075, { vol: 0.16 });
+    },
+    bad() {
+      tone(200, 0, { dur: 0.28, vol: 0.22, glide: 0.62, overtone: 0.05 });
+      tone(150, 0.11, { dur: 0.3, vol: 0.14, glide: 0.7, overtone: 0 });
+    },
+    sigh() { tone(620, 0.18, { dur: 0.55, vol: 0.07, glide: 0.5, overtone: 0 }); },
+    heartbeat() {
+      tone(58, 0, { dur: 0.16, vol: 0.4, overtone: 0 });
+      tone(54, 0.2, { dur: 0.16, vol: 0.32, overtone: 0 });
+    },
+    sparkle() { [1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.05, { dur: 0.25, vol: 0.06, overtone: 0 })); },
+    chime() { tone(784, 0, { vol: 0.12 }); tone(1047, 0.08, { vol: 0.1 }); },
+    tick(step) { tone(880 + step * 22, 0, { dur: 0.06, vol: 0.05, type: "triangle", overtone: 0 }); },
+    drumroll(duration = 1.3) {
+      let t = 0;
+      let gap = 0.09;
+      while (t < duration) {
+        hit(t, 0.05 + (t / duration) * 0.1);
+        t += gap;
+        gap = Math.max(0.035, gap * 0.93);
+      }
+      hit(duration + 0.02, 0.3);
+      tone(130.8, duration + 0.02, { dur: 0.5, vol: 0.25, overtone: 0 });
+    },
+    jingle(kind) {
+      const melodies = {
+        low: [[392, 0], [330, 0.16], [294, 0.32], [392, 0.52]],
+        mid: [[523, 0], [659, 0.12], [784, 0.24], [659, 0.4], [784, 0.52]],
+        high: [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.32], [1319, 0.5]],
+        perfect: [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27], [1319, 0.4], [1568, 0.52], [2093, 0.7]],
+      };
+      (melodies[kind] || melodies.mid).forEach(([f, at]) => tone(f, at, { vol: 0.18, dur: 0.5 }));
+      if (kind === "perfect") [0.9, 1.0, 1.1].forEach((at, i) => tone([2637, 3136, 3520][i], at, { vol: 0.05, overtone: 0 }));
+    },
+  };
+})();
+
+function playTone(kind) {
+  if (kind === "good") Sound.good(currentStreak);
+  else if (kind === "bad") Sound.bad();
+  else Sound.chime();
+}
+
+// iOS: Audio erst nach erster Berührung freischalten
+["pointerdown", "keydown"].forEach((type) =>
+  window.addEventListener(type, () => Sound.unlock(), { once: true, passive: true }),
+);
+
+const lastPicked = new Map();
+function pickFresh(key, list) {
+  let choice;
+  do {
+    choice = list[Math.floor(Math.random() * list.length)];
+  } while (list.length > 1 && choice === lastPicked.get(key));
+  lastPicked.set(key, choice);
+  return choice;
+}
+
+function setMood(emoji, kind) {
+  const avatar = bubble.querySelector("span");
+  avatar.textContent = emoji;
+  bubble.classList.remove("mood-good", "mood-bad", "mood-hot", "mood-rescue");
+  if (kind) bubble.classList.add(`mood-${kind}`);
+}
+
+function setQuizClasses() {
+  const active = quizScreen.classList.contains("active");
+  document.body.classList.toggle("streak-1", active && currentStreak >= 3);
+  document.body.classList.toggle("streak-2", active && currentStreak >= 5);
+  document.body.classList.toggle("streak-3", active && currentStreak >= 10);
+  document.body.classList.toggle("last-life", active && mistakes === 2);
+  document.body.classList.toggle("finale", active && currentQuestion >= questions.length - 3);
+}
+
+function clearQuizClasses() {
+  ["streak-1", "streak-2", "streak-3", "last-life", "finale"].forEach((name) => document.body.classList.remove(name));
+}
+
+function toast(text) {
+  if (reduceMotion) return;
+  const element = fxElement("fx-toast", text, 1900);
+  element.setAttribute("role", "status");
 }
 
 function updateStreak() {
   const streak = document.querySelector("#streak");
   streak.textContent = `${currentStreak}×`;
   streak.classList.toggle("hot", currentStreak >= 2);
+  streak.classList.remove("bump");
+  void streak.offsetWidth;
+  if (currentStreak > 0) streak.classList.add("bump");
 }
 
 function showScreen(screen) {
   if (screen === welcomeScreen || screen === leaderboardScreen) applyScene({});
+  if (screen !== quizScreen) clearQuizClasses();
+  if (screen === welcomeScreen) renderResumeBanner();
   document.querySelectorAll(".screen").forEach((item) => item.classList.remove("active"));
   screen.classList.add("active");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function startQuiz() {
-  currentQuestion = 0;
-  score = 0;
-  mistakes = 0;
-  currentStreak = 0;
-  bestStreak = 0;
+function startQuiz(resume = null) {
+  currentQuestion = resume ? resume.currentQuestion : 0;
+  score = resume ? resume.score : 0;
+  mistakes = resume ? resume.mistakes : 0;
+  currentStreak = resume ? resume.currentStreak : 0;
+  bestStreak = resume ? resume.bestStreak : 0;
+  answerHistory = resume ? resume.answerHistory : [];
+  lastCorrectPosition = -1;
   locked = false;
-  quizStartedAt = Date.now();
+  savingEntry = false;
+  quizStartedAt = resume ? resume.quizStartedAt : Date.now();
   quizRun += 1;
+  setMood("F", null);
   document.querySelector("#quiz-player").textContent = playerName;
   document.querySelector("#mode-badge").textContent = rankedAttempt ? "♛ Gewertet" : "✿ Übung";
   document.querySelector("#mode-badge").classList.toggle("practice", !rankedAttempt);
@@ -756,11 +979,11 @@ function startQuiz() {
   renderQuestion();
 }
 
-function renderLives() {
+function renderLives(breaking = false) {
   livesContainer.innerHTML = "";
   for (let index = 0; index < 3; index += 1) {
     const heart = document.createElement("span");
-    heart.className = `life${index < 3 - mistakes ? "" : " lost"}`;
+    heart.className = `life${index < 3 - mistakes ? "" : " lost"}${breaking && index === 3 - mistakes ? " breaking" : ""}`;
     heart.textContent = "♥";
     heart.setAttribute("aria-hidden", "true");
     livesContainer.appendChild(heart);
@@ -793,6 +1016,10 @@ function renderQuestion() {
   bubble.classList.remove("visible");
   nextButton.classList.remove("show");
   applyScene(question.scene);
+  setQuizClasses();
+  persistRun(currentQuestion);
+  if (mistakes === 2) Sound.heartbeat();
+  if (currentQuestion === questions.length - 3) toast("Finale! 3 Fragen noch 🔥");
   answerSticker.className = "answer-sticker";
   renderLives();
   renderRoundDots();
@@ -800,7 +1027,15 @@ function renderQuestion() {
 
   answersContainer.innerHTML = "";
   // Antworten bei jedem Spiel neu mischen, damit kein Muster entsteht
-  shuffled(question.answers.map((answer, index) => ({ answer, index }))).forEach(({ answer, index }, position) => {
+  // Richtige Antwort nie zweimal hintereinander an derselben Position
+  let order;
+  let tries = 0;
+  do {
+    order = shuffled(question.answers.map((answer, index) => ({ answer, index })));
+    tries += 1;
+  } while (order.findIndex((item) => item.index === question.correct) === lastCorrectPosition && tries < 12);
+  lastCorrectPosition = order.findIndex((item) => item.index === question.correct);
+  order.forEach(({ answer, index }, position) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "answer-button";
@@ -813,6 +1048,9 @@ function renderQuestion() {
     label.textContent = answer;
     button.dataset.index = String(index);
     button.append(letter, label);
+    button.dataset.position = String(position + 1);
+    button.setAttribute("aria-keyshortcuts", String(position + 1));
+    button.addEventListener("pointerdown", () => Sound.tap(), { passive: true });
     button.addEventListener("click", () => chooseAnswer(index));
     answersContainer.appendChild(button);
   });
@@ -831,7 +1069,10 @@ function chooseAnswer(index) {
     button.disabled = true;
   });
 
-  if (index === question.correct) {
+  const wasLastLife = mistakes === 2;
+  const isCorrect = index === question.correct;
+  answerHistory[currentQuestion] = isCorrect;
+  if (isCorrect) {
     score += 1;
     currentStreak += 1;
     bestStreak = Math.max(bestStreak, currentStreak);
@@ -843,8 +1084,12 @@ function chooseAnswer(index) {
       "Stimmt! Du kennst mich besser als mein Navi.",
       "Richtig! Dafür gibt's eine Extraportion Aromat.",
     ];
-    bubbleText.textContent = `${goodComments[Math.floor(Math.random() * goodComments.length)]} ${question.reveal}`;
-    answerSticker.textContent = ["Mega guet! ✓", "Treffer! 🔥", "Slay! 💖", "Hammer! ✨", "Chapeau! 🎩"][Math.floor(Math.random() * 5)];
+    bubbleText.textContent = `${pickFresh("good", goodComments)} ${question.reveal}`;
+    answerSticker.textContent = pickFresh("goodSticker", ["Mega guet! ✓", "Treffer! 🔥", "Slay! 💖", "Hammer! ✨", "Chapeau! 🎩"]);
+    if (wasLastLife) setMood("🥹", "rescue");
+    else if (currentStreak >= 5) setMood("🤩", "hot");
+    else if (currentStreak >= 3) setMood("🔥", "hot");
+    else setMood("😍", "good");
     answerSticker.className = "answer-sticker good show";
     playTone("good");
     if (navigator.vibrate) navigator.vibrate(30);
@@ -852,7 +1097,7 @@ function chooseAnswer(index) {
     mistakes += 1;
     currentStreak = 0;
     buttons[index].classList.add("wrong");
-    buttons[question.correct].classList.add("correct");
+    buttons[question.correct].classList.add("correct", "reveal-correct");
     const badComments = [
       "Oje, nei! Das hätte ich nie im Leben gesagt.",
       "Hoppla! Wir müssen dringend mal wieder einen Kafi trinken.",
@@ -860,8 +1105,12 @@ function chooseAnswer(index) {
       "Fast... also nein, gar nicht fast. 😅",
       "Autsch! Merk dir das, es kommt vielleicht an der Prüfung.",
     ];
-    bubbleText.textContent = `${badComments[Math.floor(Math.random() * badComments.length)]} ${question.reveal}`;
-    answerSticker.textContent = ["Oje, nei! 🙈", "Voll daneben 😅", "Cringe, aber süss", "Nope! 🙃", "Hoppla! 🫠"][Math.floor(Math.random() * 5)];
+    bubbleText.textContent = `${pickFresh("bad", badComments)} ${question.reveal}`;
+    answerSticker.textContent = pickFresh("badSticker", ["Oje, nei! 🙈", "Voll daneben 😅", "Cringe, aber süss", "Nope! 🙃", "Hoppla! 🫠"]);
+    if (mistakes >= 3) setMood("😭", "bad");
+    else if (mistakes === 2) setMood("😬", "bad");
+    else setMood("🙈", "bad");
+    Sound.sigh();
     answerSticker.className = "answer-sticker bad show";
     playTone("bad");
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
@@ -873,12 +1122,22 @@ function chooseAnswer(index) {
     fxBurst(["✨", "💖", "⭐"], { amount: 14, origin: originOf(buttons[index]), spread: 120, velocity: 30 });
   }
   runEffects(question, index, index === question.correct);
-  if (currentStreak === 3 || currentStreak === 6 || currentStreak === 10) {
-    window.setTimeout(() => fxPop(currentStreak >= 10 ? "👑" : "🔥", "fx-pop small corner"), 500);
+  if (isCorrect && [3, 5, 10, 15, 20].includes(currentStreak)) {
+    const labels = { 3: "3er-Serie! 🔥", 5: "5er-Serie! 🤩", 10: "10er-Serie! 👑", 15: "15er-Serie! Wahnsinn 💥", 20: "20 von 20! 🏆" };
+    window.setTimeout(() => {
+      toast(labels[currentStreak]);
+      Sound.sparkle();
+      if (currentStreak >= 5) fxColorConfetti(currentStreak * 6, { x: 0.5, y: 0.4 });
+    }, 380);
   }
+  if (!isCorrect && wasLastLife) toast("Game over 💔");
 
-  renderLives();
+  renderLives(!isCorrect);
+  setQuizClasses();
+  bubble.classList.remove("visible");
+  void bubble.offsetWidth;
   bubble.classList.add("visible");
+  persistRun(currentQuestion + 1);
 
   const run = quizRun;
   let advanced = false;
@@ -886,35 +1145,115 @@ function chooseAnswer(index) {
     // Quiz wurde inzwischen abgebrochen oder neu gestartet
     if (advanced || run !== quizRun || !quizScreen.classList.contains("active")) return;
     advanced = true;
+    pendingAdvance = null;
+    window.clearTimeout(autoTimer);
+    window.clearTimeout(showTimer);
     nextButton.classList.remove("show");
     currentQuestion += 1;
     if (mistakes >= 3 || currentQuestion >= questions.length) {
-      showResult();
+      revealResult(run);
     } else {
       renderQuestion();
     }
   };
+  pendingAdvance = advance;
   nextButton.onclick = advance;
   nextButton.textContent = mistakes >= 3 || currentQuestion + 1 >= questions.length ? "Zum Ergebnis →" : "Weiter →";
   // Nach 2,2 s darf man selbst weiter, sonst geht es nach 7 s automatisch weiter
-  window.setTimeout(() => {
+  showTimer = window.setTimeout(() => {
     if (!advanced && run === quizRun) nextButton.classList.add("show");
   }, 2200);
-  window.setTimeout(advance, 7000);
+  autoTimer = window.setTimeout(advance, 7000);
 }
 
+// Trommelwirbel-Vorhang vor "Mein Urteil"
+function revealResult(run) {
+  clearRun();
+  clearQuizClasses();
+  const curtain = document.querySelector("#curtain");
+  const wait = reduceMotion ? 250 : 1500;
+  curtain.hidden = false;
+  curtain.querySelector("p").textContent = mistakes >= 3 ? "Oje... Flavia zählt nach 🥁" : "Flavia rechnet... 🥁";
+  requestAnimationFrame(() => curtain.classList.add("show"));
+  Sound.drumroll(wait / 1000 - 0.15);
+  window.setTimeout(() => {
+    if (run !== quizRun) return;
+    showResult();
+    curtain.classList.remove("show");
+    window.setTimeout(() => { curtain.hidden = true; }, 450);
+  }, wait);
+}
+
+/* ---------- Spielstand bei Reload behalten ---------- */
+const RUN_KEY = "flaviaQuizRun";
+function persistRun(nextIndex) {
+  try {
+    localStorage.setItem(RUN_KEY, JSON.stringify({
+      playerName, rankedAttempt, currentQuestion: nextIndex, score, mistakes,
+      currentStreak, bestStreak, answerHistory, quizStartedAt, savedAt: Date.now(),
+    }));
+  } catch (_) {}
+}
+function clearRun() {
+  try { localStorage.removeItem(RUN_KEY); } catch (_) {}
+}
+function savedRun() {
+  try {
+    const run = JSON.parse(localStorage.getItem(RUN_KEY) || "null");
+    if (!run || Date.now() - run.savedAt > 3 * 60 * 60 * 1000) return null;
+    if (run.mistakes >= 3 || run.currentQuestion >= questions.length || run.currentQuestion < 1) return null;
+    return run;
+  } catch (_) {
+    return null;
+  }
+}
+function renderResumeBanner() {
+  const banner = document.querySelector("#resume-banner");
+  const run = savedRun();
+  banner.hidden = !run;
+  if (!run) return;
+  banner.querySelector("p").textContent =
+    `${run.playerName}, du warst bei Runde ${run.currentQuestion + 1} mit ${run.score} ${run.score === 1 ? "Punkt" : "Punkten"}` +
+    (run.rankedAttempt ? " (gewertet)." : " (Übung).");
+}
+
+// Auto-Weiter pausiert, solange der Tab im Hintergrund ist
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    Sound.suspend();
+    if (pendingAdvance) window.clearTimeout(autoTimer);
+  } else {
+    Sound.resume();
+    if (pendingAdvance) autoTimer = window.setTimeout(pendingAdvance, 4000);
+  }
+});
+
+// Tastatur: 1-4 antworten, Enter/Leertaste weiter
+document.addEventListener("keydown", (event) => {
+  if (!quizScreen.classList.contains("active") || event.target.matches("input, textarea")) return;
+  if (!locked && /^[1-4]$/.test(event.key)) {
+    const button = answersContainer.querySelector(`[data-position="${event.key}"]`);
+    if (button) { event.preventDefault(); button.click(); }
+  } else if (locked && pendingAdvance && nextButton.classList.contains("show") && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    pendingAdvance();
+  }
+});
+
 function showResult() {
+  clearRun();
   applyScene({ night: true });
   sceneStickers.innerHTML = "";
   showScreen(resultScreen);
   const durationMs = Date.now() - quizStartedAt;
+  lastResultDuration = durationMs;
   document.querySelector("#result-player").textContent = playerName;
   const percentage = Math.round((score / questions.length) * 100);
   const ring = document.querySelector("#score-ring");
   const ringDegrees = Math.round((score / questions.length) * 360);
 
   document.querySelector("#score-value").textContent = String(score);
-  document.querySelector("#score-total").textContent = `von ${questions.length} Runden`;
+  document.querySelector("#score-total").textContent = `von ${questions.length} richtig`;
   document.querySelector("#flavia-mentions").textContent = String(score);
   document.querySelector("#accuracy-value").textContent = `${percentage}%`;
   document.querySelector("#best-streak").textContent = String(bestStreak);
@@ -923,6 +1262,7 @@ function showResult() {
   try {
     savedBest = Number(localStorage.getItem("flaviaQuizBestScore")) || 0;
   } catch (_) {}
+  newRecord = score > savedBest && score > 0;
   if (score > savedBest) {
     savedBest = score;
     try {
@@ -930,8 +1270,15 @@ function showResult() {
     } catch (_) {}
   }
   document.querySelector("#best-score").textContent = `${savedBest}/${questions.length}`;
-  document.querySelector("#relationship-fill").style.width = `${percentage}%`;
-  document.querySelector("#relationship-marker").style.left = `${percentage}%`;
+  // Nadel gleitet von "Fremde" bis zum echten Wert
+  const fill = document.querySelector("#relationship-fill");
+  const marker = document.querySelector("#relationship-marker");
+  fill.style.width = "0%";
+  marker.style.left = "0%";
+  window.setTimeout(() => {
+    fill.style.width = `${percentage}%`;
+    marker.style.left = `${percentage}%`;
+  }, reduceMotion ? 0 : 500);
   ring.style.background =
     `radial-gradient(circle, #fff 0 57%, transparent 58%), ` +
     `conic-gradient(var(--hot-pink) 0deg ${ringDegrees}deg, #f6dbe5 ${ringDegrees}deg 360deg)`;
@@ -939,7 +1286,7 @@ function showResult() {
   let result;
   if (score === questions.length) {
     result = {
-      kicker: "Best Friends Forever",
+      kicker: "Offiziell: Flavorite 👑",
       title: "Okay, du bist wirklich dabei",
       recognition: "Du kennst mich besser als viele Leute in meinem Umfeld. Das ist jetzt nicht mehr Zufall.",
     };
@@ -985,29 +1332,65 @@ function showResult() {
   document.querySelector("#final-message").textContent = finalMessage;
 
   animateScore(score);
+  renderAnswerProfile();
+  document.querySelector("#result-chase").textContent = "";
+  document.querySelector("#ranked-cta").hidden = rankedAttempt;
+  document.querySelector(".result-card").classList.toggle("practice-result", !rankedAttempt);
+  document.querySelector(".result-heading").textContent = rankedAttempt ? "Mein Urteil" : "Mein Urteil (Übung)";
   saveAndShowResultBoard(
     rankedAttempt
       ? { name: playerName, score, total: questions.length, duration_ms: durationMs }
       : null,
   );
-  if (percentage >= 75) {
+  if (score === questions.length) {
+    fxColorConfetti(220, { x: 0.5, y: 0.6 });
+    window.setTimeout(() => fxFireworks(3600, ["👑", "💖", "✨"]), 400);
+  } else if (percentage >= 75) {
     fxColorConfetti(160, { x: 0.5, y: 0.6 });
     window.setTimeout(() => fxFireworks(2400, ["🥂", "💖", "✨"]), 500);
   } else {
     fxRain(["🥂", "✨", "🙈"], 12);
   }
-  playTone(percentage >= 75 ? "good" : "result");
+  Sound.jingle(score === questions.length ? "perfect" : percentage >= 75 ? "high" : percentage >= 40 ? "mid" : "low");
+}
+
+function renderAnswerProfile() {
+  const profile = document.querySelector("#answer-profile");
+  profile.innerHTML = "";
+  questions.forEach((question, index) => {
+    const pill = document.createElement("span");
+    const state = answerHistory[index] === true ? "hit" : answerHistory[index] === false ? "miss" : "open";
+    pill.className = `profile-pill ${state}`;
+    pill.textContent = state === "hit" ? "✓" : state === "miss" ? "✗" : "·";
+    pill.title = `Runde ${index + 1}: ${question.difficulty.split("· ")[1]}`;
+    pill.style.setProperty("--i", String(index));
+    profile.appendChild(pill);
+  });
+  profile.setAttribute("aria-label", `${score} richtig, ${answerHistory.filter((h) => h === false).length} falsch`);
+  const firstMiss = answerHistory.findIndex((h) => h === false);
+  const insight = document.querySelector("#result-insight");
+  if (score === questions.length) insight.textContent = "Fehlerlos. Alle 20. Ich bin sprachlos (fast). 👑";
+  else if (firstMiss >= 0) {
+    insight.textContent = `Erwischt hat dich Runde ${firstMiss + 1}: ${questions[firstMiss].difficulty.split("· ")[1]}.` +
+      (bestStreak >= 3 ? ` Bester Lauf: ${bestStreak} in Folge.` : "");
+  } else insight.textContent = "";
 }
 
 function animateScore(target) {
   const scoreElement = document.querySelector("#score-value");
   const startTime = performance.now();
-  const duration = 850;
+  const duration = reduceMotion ? 1 : 1400;
+  let shown = -1;
 
   function tick(now) {
     const progress = Math.min((now - startTime) / duration, 1);
     const eased = 1 - Math.pow(1 - progress, 3);
-    scoreElement.textContent = String(Math.round(target * eased));
+    const value = Math.round(target * eased);
+    if (value !== shown) {
+      shown = value;
+      if (value > 0) Sound.tick(value);
+    }
+    scoreElement.textContent = String(value);
     if (progress < 1) requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
@@ -1053,12 +1436,25 @@ function createPetals(amount) {
 playerForm.addEventListener("submit", handleStart);
 
 // Sticker auf der Startseite: antippen und sie machen Quatsch
+let saltTaps = [];
 document.querySelectorAll(".sticker-cloud .sticker").forEach((sticker) => {
   sticker.addEventListener("click", () => {
     sticker.classList.remove("boing");
     void sticker.offsetWidth;
     sticker.classList.add("boing");
     const emoji = sticker.dataset.fx;
+    if (emoji === "🧂") {
+      const now = Date.now();
+      saltTaps = saltTaps.filter((t) => now - t < 3000).concat(now);
+      if (saltTaps.length >= 5) {
+        saltTaps = [];
+        toast("Aromat-Overdose! Sogar mir ist das zu viel 🧂");
+        fxRain(["🧂", "💛", "🍟"], 36);
+        [0, 400, 800].forEach((d) => window.setTimeout(fxSprinkle, d));
+        Sound.jingle("high");
+        return;
+      }
+    }
     const animal = animalMap.find((entry) => entry.emoji === emoji);
     if (emoji === "🧂") fxSprinkle();
     else if (emoji === "🚋") fxWalk("🚋");
@@ -1086,6 +1482,10 @@ nameInput.addEventListener("input", () => {
     if (/^flavia\b/i.test(value)) {
       hint = "Flavia?! Selber spielen ist geschummelt 😏";
       fxPop("😏", "fx-pop small");
+    } else if (/^flavorite$/i.test(value)) {
+      hint = "Flavorite?! Ab sofort bitte nur noch so. 👑";
+      fxPop("👑", "fx-pop small");
+      Sound.sparkle();
     } else if (/aromat/i.test(value)) {
       hint = "Ein Name mit Aromat? Respekt. 🧂";
       fxSprinkle();
@@ -1119,25 +1519,92 @@ document.querySelector("#home-button").addEventListener("click", () => {
     : "Quiz abbrechen und zum Start zurück?";
   if (window.confirm(question)) {
     quizRun += 1;
+    pendingAdvance = null;
+    clearRun();
     showScreen(welcomeScreen);
   }
 });
 document.querySelector("#result-home-button").addEventListener("click", () => showScreen(welcomeScreen));
-// Ergebnis als Story-Bild (1080x1350) zeichnen
+document.querySelector("#ranked-cta").addEventListener("click", () => {
+  rankedAttempt = true;
+  startQuiz();
+});
+document.querySelector("#resume-continue").addEventListener("click", () => {
+  const run = savedRun();
+  if (!run) return renderResumeBanner();
+  playerName = run.playerName;
+  rankedAttempt = run.rankedAttempt;
+  startQuiz(run);
+});
+document.querySelector("#resume-discard").addEventListener("click", () => {
+  clearRun();
+  renderResumeBanner();
+});
+renderResumeBanner();
+// Ergebnis als Story-Bild (1080x1920) zeichnen.
+// Safe-Zones: oben 250 px und unten 320 px nur Deko (dort liegen IG/WhatsApp-Buttons).
+function fitFont(ctx, text, weightFamily, maxSize, minSize, maxWidth) {
+  let size = maxSize;
+  ctx.font = `${weightFamily.replace("{s}", size)}`;
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 2;
+    ctx.font = `${weightFamily.replace("{s}", size)}`;
+  }
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = [...cut].slice(0, -1).join("");
+  return `${cut}…`;
+}
+
+function wrapText(ctx, text, maxWidth, maxLines) {
+  const words = text.split(" ");
+  const lines = [];
+  let line = "";
+  words.forEach((word) => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else line = test;
+  });
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = `${lines[maxLines - 1].replace(/\s+\S*$/, "")}…`;
+  }
+  return lines;
+}
+
+function resultBadges() {
+  const badges = [];
+  if (!rankedAttempt) badges.push("Übungsrunde ✿");
+  if (score === questions.length) badges.push("Fehlerlos! 👑");
+  if (newRecord) badges.push("Rekord! 🏆");
+  if (bestStreak >= 3) badges.push(`Serie ${bestStreak}× 🔥`);
+  badges.push(`Zeit ${formatDuration(lastResultDuration).replace(" min", "")} ⏱️`);
+  return badges.slice(0, 4);
+}
+
+let lastResultDuration = 0;
 async function resultImage() {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const W = 1080;
+  const H = 1920;
   const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1350;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext("2d");
   const ink = "#4a1430";
+  const swiss = "#e30a3a";
+  const percentage = Math.round((score / questions.length) * 100);
+
   ctx.fillStyle = "#ff9cc4";
-  ctx.fillRect(0, 0, 1080, 1350);
-  ctx.fillStyle = "rgba(255,255,255,.3)";
-  for (let y = 20; y < 1350; y += 90) {
-    for (let x = 20; x < 1080; x += 90) {
-      ctx.fillRect(x + 14, y, 14, 42);
-      ctx.fillRect(x, y + 14, 42, 14);
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(255,255,255,.32)";
+  for (let y = 10; y < H; y += 96) {
+    for (let x = 10; x < W; x += 96) {
+      ctx.fillRect(x + 16, y, 16, 48);
+      ctx.fillRect(x, y + 16, 48, 16);
     }
   }
   ctx.textAlign = "center";
@@ -1145,84 +1612,176 @@ async function resultImage() {
   const outlined = (text, x, y, size, fill = "#fff") => {
     ctx.font = `${size}px "Bagel Fat One", sans-serif`;
     ctx.lineJoin = "round";
-    ctx.lineWidth = size / 9;
-    ctx.fillStyle = "#e30a3a";
-    ctx.fillText(text, x + size / 16, y + size / 14);
+    ctx.lineWidth = size / 8;
+    ctx.fillStyle = swiss;
+    ctx.fillText(text, x + size / 15, y + size / 13);
     ctx.strokeStyle = ink;
     ctx.strokeText(text, x, y);
     ctx.fillStyle = fill;
     ctx.fillText(text, x, y);
   };
+  // Deko-Sticker nur in den Safe-Zones
   ctx.fillStyle = "#000";
-  ctx.font = '120px sans-serif';
-  [["🐈", 140, 150], ["🧂", 940, 160], ["🥒", 150, 1200], ["💖", 930, 1210]].forEach(([e, x, y]) => ctx.fillText(e, x, y));
+  ctx.font = "130px sans-serif";
+  [["🐈", 150, 140], ["🧂", 930, 150], ["🥒", 140, 1760], ["🪩", 540, 1790], ["💖", 940, 1760]].forEach(([e, x, y]) => ctx.fillText(e, x, y));
+
   ctx.fillStyle = ink;
-  ctx.font = '54px "Gochi Hand", cursive';
-  ctx.fillText("Ich habe Flavias Quiz gespielt!", 540, 190);
-  outlined("Flavias Quiz", 540, 320, 120);
+  ctx.font = '58px "Gochi Hand", cursive';
+  ctx.fillText(score === questions.length ? "Offiziell Flavorite! 👑" : "Ich habe Flavias Quiz gespielt!", W / 2, 300);
+  outlined("Flavias Quiz", W / 2, 420, 128);
+
   // Karte
+  const cx = 100, cy = 520, cw = 880, ch = 790;
   ctx.fillStyle = ink;
-  ctx.beginPath(); ctx.roundRect(130, 450, 840, 600, 48); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(cx + 16, cy + 16, cw, ch, 56); ctx.fill();
   ctx.fillStyle = "#fff";
-  ctx.beginPath(); ctx.roundRect(118, 436, 840, 600, 48); ctx.fill();
-  ctx.lineWidth = 8; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 56); ctx.fill();
+  ctx.lineWidth = 9; ctx.strokeStyle = ink; ctx.stroke();
+
   ctx.fillStyle = ink;
-  ctx.font = '900 46px Nunito, sans-serif';
-  ctx.fillText(playerName, 538, 520);
-  outlined(String(score), 538, 690, 260, "#ff4fa3");
-  ctx.fillStyle = "#9b6b80";
-  ctx.font = '800 40px Nunito, sans-serif';
-  ctx.fillText(`von ${questions.length} richtig`, 538, 840);
-  ctx.fillStyle = "#e30a3a";
-  ctx.font = '50px "Gochi Hand", cursive';
-  ctx.fillText(document.querySelector("#result-title").textContent, 538, 940);
+  const shownName = fitFont(ctx, `Für ${playerName} 💌`, '900 {s}px Nunito, sans-serif', 56, 34, cw - 120);
+  ctx.fillText(shownName, W / 2, cy + 80);
+  outlined(String(score), W / 2, cy + 260, 280, "#ff4fa3");
+  ctx.fillStyle = "#7a5368";
+  ctx.font = '800 46px Nunito, sans-serif';
+  ctx.fillText(`von ${questions.length} richtig · ${percentage}%`, W / 2, cy + 440);
+
+  ctx.fillStyle = swiss;
+  ctx.font = '60px "Gochi Hand", cursive';
+  const title = document.querySelector("#result-title").textContent;
+  wrapText(ctx, title, cw - 120, 2).forEach((line, i, all) => ctx.fillText(line, W / 2, cy + 530 + (i - (all.length - 1) / 2) * 62));
+
+  // Urteils-Balken Fremde -> Seelenverwandte
+  const bx = cx + 80, bw = cw - 160, by = cy + 645;
+  ctx.fillStyle = "#f2dce5";
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, 26, 13); ctx.fill();
+  const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+  grad.addColorStop(0, "#f3a6c3");
+  grad.addColorStop(1, swiss);
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.roundRect(bx, by, Math.max(26, (bw * percentage) / 100), 26, 13); ctx.fill();
+  const mx = bx + Math.max(13, (bw * percentage) / 100);
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(mx, by + 13, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 7; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.font = "34px sans-serif";
+  ctx.fillStyle = "#000";
+  ctx.fillText("💖", mx, by + 15);
+  ctx.fillStyle = "#7a5368";
+  ctx.font = '800 30px Nunito, sans-serif';
+  ctx.textAlign = "left"; ctx.fillText("Fremde", bx, by + 78);
+  ctx.textAlign = "right"; ctx.fillText("Seelenverwandte", bx + bw, by + 78);
+  ctx.textAlign = "center";
+
+  // Badges
+  // Badges: garantiert eine Zeile (sonst die letzten weglassen)
+  const badges = resultBadges();
+  ctx.font = '900 34px Nunito, sans-serif';
+  const pad = 26, gap = 14, bh = 66;
+  let widths = badges.map((b) => ctx.measureText(b).width + pad * 2);
+  while (badges.length > 1 && widths.reduce((a, w) => a + w + gap, -gap) > W - 100) {
+    badges.pop();
+    widths = widths.slice(0, badges.length);
+  }
+  const rows = [badges.map((_, i) => i)];
+  rows.forEach((row, r) => {
+    const total = row.reduce((sum, i) => sum + widths[i], 0) + gap * (row.length - 1);
+    let x = (W - total) / 2;
+    const y = cy + ch + 46 + r * (bh + 18);
+    row.forEach((i) => {
+      ctx.fillStyle = ink;
+      ctx.beginPath(); ctx.roundRect(x + 6, y + 6, widths[i], bh, bh / 2); ctx.fill();
+      ctx.fillStyle = "#fff59c";
+      ctx.beginPath(); ctx.roundRect(x, y, widths[i], bh, bh / 2); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = ink; ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.fillText(badges[i], x + widths[i] / 2, y + bh / 2 + 2);
+      x += widths[i] + gap;
+    });
+  });
+
   ctx.fillStyle = ink;
-  ctx.font = '900 44px Nunito, sans-serif';
-  ctx.fillText("Schaffst du mehr? 👀", 540, 1130);
-  ctx.font = '800 38px Nunito, sans-serif';
-  ctx.fillText("flaviaquiz.github.io", 540, 1200);
+  ctx.font = '900 50px Nunito, sans-serif';
+  ctx.fillText("Schaffst du mehr? 👀", W / 2, 1478);
+  ctx.font = '900 40px Nunito, sans-serif';
+  ctx.fillStyle = "#fff";
+  const url = "flaviaquiz.github.io";
+  const uw = ctx.measureText(url).width + 70;
+  ctx.fillStyle = swiss;
+  ctx.beginPath(); ctx.roundRect((W - uw) / 2, 1520, uw, 70, 35); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.fillText(url, W / 2, 1557);
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
+// Teilen-Fenster: Vorschau + Teilen/Speichern/Kopieren (klappt auch in In-App-Browsern)
+const shareSheet = document.querySelector("#share-sheet");
+let shareFile = null;
+let shareUrl = "";
+function shareText() {
+  return `Ich habe ${score} von ${questions.length} Fragen in Flavias Quiz richtig! Schaffst du mehr? 💖 https://flaviaquiz.github.io/`;
+}
+function closeShareSheet() {
+  shareSheet.classList.remove("open");
+  window.setTimeout(() => { shareSheet.hidden = true; }, 250);
+}
 document.querySelector("#share-button").addEventListener("click", async () => {
   const button = document.querySelector("#share-button");
-  const url = "https://flaviaquiz.github.io/";
-  const text = `Ich habe ${score} von ${questions.length} Fragen in Flavias Quiz richtig! Schaffst du mehr? 💖`;
+  button.disabled = true;
   try {
     const blob = await resultImage();
-    const file = blob && new File([blob], "flavias-quiz.png", { type: "image/png" });
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], text: `${text} ${url}` });
-      return;
-    }
-    if (navigator.share) {
-      await navigator.share({ title: "Flavias Quiz", text, url });
-      return;
-    }
-    if (file) {
-      // Desktop: Bild herunterladen und Text kopieren
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(file);
-      link.download = "flavias-quiz.png";
-      link.click();
-    }
-    await navigator.clipboard.writeText(`${text} ${url}`);
-    const original = button.innerHTML;
-    button.textContent = "Gespeichert!";
-    window.setTimeout(() => { button.innerHTML = original; }, 1600);
-  } catch (error) {
-    if (error && error.name === "AbortError") return;
+    shareFile = blob ? new File([blob], "flavias-quiz.png", { type: "image/png" }) : null;
+    if (shareUrl) URL.revokeObjectURL(shareUrl);
+    shareUrl = blob ? URL.createObjectURL(blob) : "";
+    document.querySelector("#share-preview").src = shareUrl;
+    const download = document.querySelector("#share-download");
+    download.href = shareUrl;
+    const canFiles = Boolean(shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] }));
+    document.querySelector("#share-native").hidden = !(canFiles || navigator.share);
+    document.querySelector("#share-tip").textContent = canFiles
+      ? "Tipp auf Teilen und wähle Story oder Status."
+      : "Lange aufs Bild drücken zum Sichern, dann in Story oder Status posten.";
+    shareSheet.hidden = false;
+    requestAnimationFrame(() => shareSheet.classList.add("open"));
+  } finally {
+    button.disabled = false;
   }
 });
-
-
-document.querySelector("#sound-button").addEventListener("click", (event) => {
-  soundEnabled = !soundEnabled;
-  event.currentTarget.textContent = soundEnabled ? "♪" : "×";
-  event.currentTarget.setAttribute("aria-label", soundEnabled ? "Töne ausschalten" : "Töne einschalten");
-  event.currentTarget.setAttribute("aria-pressed", String(soundEnabled));
-  if (soundEnabled) playTone("result");
+document.querySelector("#share-native").addEventListener("click", async () => {
+  try {
+    if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+      await navigator.share({ files: [shareFile], text: shareText() });
+    } else if (navigator.share) {
+      await navigator.share({ title: "Flavias Quiz", text: shareText() });
+    }
+  } catch (_) {}
 });
+document.querySelector("#share-copy").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  try {
+    await navigator.clipboard.writeText(shareText());
+    button.textContent = "Kopiert! ✓";
+  } catch (_) {
+    button.textContent = "Kopieren ging nicht 😕";
+  }
+  window.setTimeout(() => { button.textContent = "Text + Link kopieren"; }, 1800);
+});
+document.querySelector("#share-close").addEventListener("click", closeShareSheet);
+shareSheet.addEventListener("click", (event) => { if (event.target === shareSheet) closeShareSheet(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !shareSheet.hidden) closeShareSheet(); });
+
+const soundButton = document.querySelector("#sound-button");
+function renderSoundButton() {
+  soundButton.textContent = Sound.enabled ? "♪" : "×";
+  soundButton.setAttribute("aria-label", Sound.enabled ? "Töne ausschalten" : "Töne einschalten");
+  soundButton.setAttribute("aria-pressed", String(Sound.enabled));
+}
+soundButton.addEventListener("click", () => {
+  Sound.setEnabled(!Sound.enabled);
+  renderSoundButton();
+  if (Sound.enabled) Sound.chime();
+});
+renderSoundButton();
 
 // Titel: Buchstaben hüpfen einzeln herein
 document.querySelectorAll(".title-word").forEach((word, wordIndex) => {
