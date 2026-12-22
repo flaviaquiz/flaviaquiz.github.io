@@ -1,3 +1,4 @@
+// WICHTIG: scene und fx verraten die Lösung und erscheinen erst NACH der Antwort.
 // scene: Hintergrund pro Frage (bg = Farbe, night = Party-Look)
 // fx: Eigenheit, die nach der Antwort abläuft
 const questions = [
@@ -15,7 +16,7 @@ const questions = [
     text: "Was mache ich beruflich?",
     answers: ["Kindergärtnerin", "Lehrerin", "Sozialarbeiterin", "Pflegefachfrau"],
     correct: 1,
-    reveal: "Lehrerin! Ein bisschen Weisheit, ein bisschen Chaos. 📚",
+    reveal: "Lehrerin! Ein bisschen streng, ganz viel Herzblut. 📚",
     scene: {"bg": "#ff9cc4", "stickers": ["🍎", "📚", "✏️"]},
     fx: {"rain": ["🍎", "📚", "✏️"]},
   },
@@ -29,12 +30,12 @@ const questions = [
     fx: {"flash": "pink", "rain": ["💖", "🎀", "🌸"]},
   },
   {
-    difficulty: "Runde 4 · Tierliebe",
-    text: "Welche zwei Tiere liebe ich am meisten?",
-    answers: ["Hunde und schwarze Pferde", "Katzen und weisse Pferde", "Katzen und braune Hasen", "Hunde und weisse Kaninchen"],
-    correct: 1,
-    reveal: "Katzen und weisse Pferde. Kuschelig und elegant, so wie ich. 🐈🤍",
-    scene: {"bg": "#c7ecd9", "stickers": ["🐾", "🌿", "🐾"]},
+    difficulty: "Runde 4 · Herzenswunsch",
+    text: "Welches Haustier würde ich sofort adoptieren?",
+    answers: ["Einen Hundewelpen", "Ein Kaninchen", "Ein Mini-Schwein", "Eine Katze"],
+    correct: 3,
+    reveal: "Eine Katze! Kuschelig, eigenständig, mit eigener Agenda. Wie ich. 😼",
+    scene: {"bg": "#ffd0b5", "stickers": ["🐾", "🧶", "🐟"]},
     fx: {},
   },
   {
@@ -51,7 +52,7 @@ const questions = [
     text: "Womit verbringe ich am liebsten meine Freizeit?",
     answers: ["Malen", "Basteln", "Nähen", "Töpfern"],
     correct: 1,
-    reveal: "Basteln! Schere, Leim, Glitzer und ein bisschen Chaos. ✂️",
+    reveal: "Basteln! Schere, Leim und Glitzer bis unter die Decke. ✂️",
     scene: {"bg": "#d9c2ff", "stickers": ["✂️", "🖍️", "🧵"]},
     fx: {"confetti": true, "rain": ["✂️", "🖍️", "✨"]},
   },
@@ -92,12 +93,12 @@ const questions = [
     fx: {"rain": ["🥒", "🥒", "🫙"]},
   },
   {
-    difficulty: "Runde 11 · Herzenswunsch",
-    text: "Welches Haustier würde ich sofort adoptieren?",
-    answers: ["Einen Hundewelpen", "Ein Kaninchen", "Ein Mini-Schwein", "Eine Katze"],
-    correct: 3,
-    reveal: "Eine Katze! Kuschelig, eigenständig, mit eigener Agenda. Wie ich. 😼",
-    scene: {"bg": "#ffd0b5", "stickers": ["🐾", "🧶", "🐟"]},
+    difficulty: "Runde 11 · Tierliebe",
+    text: "Welche zwei Tiere liebe ich am meisten?",
+    answers: ["Hunde und schwarze Pferde", "Katzen und weisse Pferde", "Katzen und braune Hasen", "Hunde und weisse Kaninchen"],
+    correct: 1,
+    reveal: "Katzen und weisse Pferde. Kuschelig und elegant, so wie ich. 🐈🤍",
+    scene: {"bg": "#c7ecd9", "stickers": ["🐾", "🌿", "🐾"]},
     fx: {},
   },
   {
@@ -575,6 +576,8 @@ function handleStart(event) {
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DAY_BG = "#ff9cc4";
+// Vor der Antwort sieht jede Frage gleich aus, damit nichts die Lösung verrät
+const NEUTRAL_SCENE = { bg: "#ffdcc8", stickers: ["❓", "✨", "🤔"] };
 
 // Tiere, die auftauchen, sobald sie in einer Antwort oder im Namen vorkommen
 const animalMap = [
@@ -1015,7 +1018,7 @@ function renderQuestion() {
   questionText.textContent = question.text;
   bubble.classList.remove("visible");
   nextButton.classList.remove("show");
-  applyScene(question.scene);
+  applyScene(NEUTRAL_SCENE);
   setQuizClasses();
   persistRun(currentQuestion);
   if (mistakes === 2) Sound.heartbeat();
@@ -1082,7 +1085,7 @@ function chooseAnswer(index) {
       "Ja! Genau so. Ich bin fast ein bisschen gerührt.",
       "Treffer! Du darfst beim nächsten Apéro neben mir sitzen.",
       "Stimmt! Du kennst mich besser als mein Navi.",
-      "Richtig! Dafür gibt's eine Extraportion Aromat.",
+      "Richtig! Dafür gibt's einen Extra-Punkt im Herzen.",
     ];
     bubbleText.textContent = `${pickFresh("good", goodComments)} ${question.reveal}`;
     answerSticker.textContent = pickFresh("goodSticker", ["Mega guet! ✓", "Treffer! 🔥", "Slay! 💖", "Hammer! ✨", "Chapeau! 🎩"]);
@@ -1118,6 +1121,8 @@ function chooseAnswer(index) {
 
   updateStreak();
 
+  // Auflösung: jetzt verwandelt sich der Raum
+  applyScene(question.scene);
   if (index === question.correct) {
     fxBurst(["✨", "💖", "⭐"], { amount: 14, origin: originOf(buttons[index]), spread: 120, velocity: 30 });
   }
@@ -1185,7 +1190,7 @@ function revealResult(run) {
 }
 
 /* ---------- Spielstand bei Reload behalten ---------- */
-const RUN_KEY = "flaviaQuizRun";
+const RUN_KEY = "flaviaQuizRun2"; // neue Fragenreihenfolge, alte Spielstände passen nicht mehr
 function persistRun(nextIndex) {
   try {
     localStorage.setItem(RUN_KEY, JSON.stringify({
@@ -1436,29 +1441,27 @@ function createPetals(amount) {
 playerForm.addEventListener("submit", handleStart);
 
 // Sticker auf der Startseite: antippen und sie machen Quatsch
-let saltTaps = [];
+let discoTaps = [];
 document.querySelectorAll(".sticker-cloud .sticker").forEach((sticker) => {
   sticker.addEventListener("click", () => {
     sticker.classList.remove("boing");
     void sticker.offsetWidth;
     sticker.classList.add("boing");
     const emoji = sticker.dataset.fx;
-    if (emoji === "🧂") {
+    if (emoji === "🪩") {
       const now = Date.now();
-      saltTaps = saltTaps.filter((t) => now - t < 3000).concat(now);
-      if (saltTaps.length >= 5) {
-        saltTaps = [];
-        toast("Aromat-Overdose! Sogar mir ist das zu viel 🧂");
-        fxRain(["🧂", "💛", "🍟"], 36);
-        [0, 400, 800].forEach((d) => window.setTimeout(fxSprinkle, d));
+      discoTaps = discoTaps.filter((t) => now - t < 3000).concat(now);
+      if (discoTaps.length >= 5) {
+        discoTaps = [];
+        toast("Party-Overdose! Sogar mir ist das zu viel 🪩");
+        fxRain(["🪩", "🎉", "✨"], 36);
+        fxFireworks(2400, ["🪩", "🎉"]);
         Sound.jingle("high");
         return;
       }
     }
     const animal = animalMap.find((entry) => entry.emoji === emoji);
-    if (emoji === "🧂") fxSprinkle();
-    else if (emoji === "🚋") fxWalk("🚋");
-    else if (emoji === "🪩") fxFireworks(1200, ["🪩", "✨"]);
+    if (emoji === "🪩") fxFireworks(1200, ["🪩", "✨"]);
     else if (animal) fxWalk(emoji, { white: sticker.classList.contains("white-horse") });
     else fxBurst([emoji, "✨"], { amount: 12, origin: originOf(sticker) });
     playTone("result");
@@ -1623,11 +1626,11 @@ async function resultImage() {
   // Deko-Sticker nur in den Safe-Zones
   ctx.fillStyle = "#000";
   ctx.font = "130px sans-serif";
-  [["🐈", 150, 140], ["🧂", 930, 150], ["🥒", 140, 1760], ["🪩", 540, 1790], ["💖", 940, 1760]].forEach(([e, x, y]) => ctx.fillText(e, x, y));
+  [["🎉", 150, 140], ["🦋", 930, 150], ["⭐", 140, 1760], ["🪩", 540, 1790], ["💖", 940, 1760]].forEach(([e, x, y]) => ctx.fillText(e, x, y));
 
   ctx.fillStyle = ink;
   ctx.font = '58px "Gochi Hand", cursive';
-  ctx.fillText(score === questions.length ? "Offiziell Flavorite! 👑" : "Ich habe Flavias Quiz gespielt!", W / 2, 300);
+  ctx.fillText(score === questions.length ? "20 von 20! Fehlerlos 👑" : "Ich habe Flavias Quiz gespielt!", W / 2, 300);
   outlined("Flavias Quiz", W / 2, 420, 128);
 
   // Karte
