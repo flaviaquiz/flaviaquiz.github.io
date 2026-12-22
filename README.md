@@ -11,6 +11,10 @@ Ein pinkes, animiertes Freundinnen-Quiz mit 20 Runden, Namenseingabe und gemeins
   jede Frage hat eigene Hintergrundfarbe, Sticker und einen eigenen Effekt (`scene` und `fx` in `script.js`).
 - Tiere aus Antworten oder dem Namen laufen über den Bildschirm, die Sticker auf der Startseite lassen sich antippen.
 - Antworten werden bei jedem Spiel neu gemischt.
+- Spielgefühl: Combo-Aura (3/5/10/15/20), Herzschlag beim letzten Leben, Finale-Modus, Flavia-Stimmungen, Trommelwirbel vor dem Urteil, Tasten 1-4 und Enter.
+- Klang: eigene Web-Audio-Engine (keine Dateien), Ton an/aus wird gemerkt.
+- Teilen: Story-Bild 1080x1920 mit Safe-Zones, Teilen-Fenster mit Vorschau, Speichern und Kopieren.
+- Spielstand überlebt einen Reload (Weiterspielen-Banner).
 - Konfetti-Effekte mit [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC-Lizenz, liegt in `vendor/`).
 
 ## Lokal starten
@@ -19,7 +23,7 @@ Ein pinkes, animiertes Freundinnen-Quiz mit 20 Runden, Namenseingabe und gemeins
 python3 -m http.server 4173
 ```
 
-Die Seite ist anschließend unter <http://localhost:4173> erreichbar.
+Die Seite ist anschliessend unter <http://localhost:4173> erreichbar.
 
 ## Online-Rangliste (Supabase, kostenlos)
 
@@ -36,7 +40,7 @@ dieselbe Rangliste sehen, einmalig Supabase verbinden:
    (Plausibilitätsprüfung der Zeit, keine Links im Namen, Spam-Bremse, Zeitstempel nur vom Server).
 
 Der Publishable/anon-Key darf öffentlich im Code stehen, die Tabelle erlaubt per Row Level
-Security nur Lesen und Eintragen, kein Ändern oder Löschen. Einträge löschen (z. B. Spaßnamen)
+Security nur Lesen und Eintragen, kein Ändern oder Löschen. Einträge löschen (z. B. Spassnamen)
 geht im Supabase-Dashboard unter **Table Editor → leaderboard**.
 
 ## Link ohne GitHub-Benutzernamen (flaviaquiz.github.io)

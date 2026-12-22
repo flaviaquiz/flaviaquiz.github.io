@@ -1,0 +1,450 @@
+/* =====================================================================
+   Flavias Quiz: Feinschliff (Spielgefühl, Mobile, Teilen)
+   Liegt bewusst als eigene Datei über styles.css.
+   ===================================================================== */
+
+/* ---------- Touch & iOS ---------- */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a,
+.answer-button,
+.mode-card,
+.sticker {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input { font-size: 16px; } /* verhindert Auto-Zoom auf iOS */
+
+body {
+  overflow-x: hidden;
+}
+
+.screen {
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+
+.quiz-screen,
+.result-screen,
+.leaderboard-screen {
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.welcome-screen {
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+
+/* Text darf nie abgeschnitten werden */
+.answer-text { overflow-wrap: anywhere; hyphens: auto; }
+.question-card h2 { overflow-wrap: anywhere; hyphens: auto; }
+
+/* ---------- Knopf-Physik: sofortige Reaktion ---------- */
+
+.answer-button,
+.primary-button,
+.mode-card,
+.text-button,
+.share-button,
+.next-button {
+  transition: transform .14s cubic-bezier(.3, 1.6, .5, 1), box-shadow .14s ease, background .2s ease;
+}
+
+.answer-button:active:not(:disabled) {
+  transform: translate(2px, 2px) scale(.97) !important;
+  box-shadow: 1px 1px 0 var(--ink) !important;
+  transition-duration: .04s;
+}
+
+.primary-button:active,
+.text-button:active,
+.share-button:active {
+  transform: translate(2px, 2px) scale(.98);
+}
+
+.answer-button.reveal-correct {
+  animation: revealCorrect .9s ease .25s both !important;
+}
+
+/* ---------- Leben: Herz zerbricht ---------- */
+
+.life.breaking {
+  animation: heartBreak .7s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+
+@keyframes heartBreak {
+  0% { transform: scale(1); color: var(--swiss); }
+  25% { transform: scale(1.6) rotate(-10deg); color: var(--swiss); }
+  55% { transform: scale(.6) rotate(18deg) translateY(4px); }
+  100% { transform: scale(.75); }
+}
+
+/* ---------- Serie: Zähler hüpft, Aura baut sich auf ---------- */
+
+.streak.bump { animation: streakBump .45s cubic-bezier(.3, 1.8, .5, 1); }
+
+@keyframes streakBump {
+  40% { transform: scale(1.35) rotate(-6deg); }
+}
+
+.aura {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease, box-shadow .6s ease;
+}
+
+body.streak-1 .aura {
+  opacity: 1;
+  box-shadow: inset 0 0 70px rgba(255, 168, 0, .45);
+  animation: auraPulse 2.4s ease-in-out infinite;
+}
+
+body.streak-2 .aura { box-shadow: inset 0 0 110px rgba(255, 120, 0, .55); }
+body.streak-3 .aura { box-shadow: inset 0 0 150px rgba(255, 60, 120, .6), inset 0 0 40px rgba(255, 224, 102, .7); }
+
+body.streak-1 .streak {
+  background: linear-gradient(135deg, #ffe066, #ff9f1c);
+  color: var(--ink);
+}
+
+body.streak-1 .streak::after {
+  content: "🔥";
+  position: absolute;
+  margin: -24px 0 0 22px;
+  font-size: 16px;
+  animation: flicker .5s ease-in-out infinite alternate;
+}
+
+.streak { position: relative; }
+
+/* Letztes Leben: Herzschlag am Bildschirmrand */
+body.last-life .aura {
+  opacity: 1;
+  box-shadow: inset 0 0 90px rgba(227, 10, 58, .55);
+  animation: heartbeatEdge 1.1s ease-in-out infinite;
+}
+
+body.last-life .life:not(.lost) { animation: heartbeatIcon 1.1s ease-in-out infinite; }
+
+/* Finale: letzte 3 Runden */
+body.finale .difficulty {
+  background: linear-gradient(90deg, #ffe066, #ffb3d1);
+  box-shadow: 0 0 0 3px #fff, 0 0 18px rgba(255, 224, 102, .9);
+}
+
+body.finale .progress-fill { animation: finaleGlow 1.2s ease-in-out infinite alternate; }
+
+@keyframes auraPulse { 50% { opacity: .65; } }
+@keyframes heartbeatEdge { 0%, 100% { opacity: .55; } 15% { opacity: 1; } 30% { opacity: .65; } 45% { opacity: .95; } }
+@keyframes heartbeatIcon { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } }
+@keyframes flicker { to { transform: scale(1.2) rotate(8deg); } }
+@keyframes finaleGlow { to { box-shadow: 0 0 14px #ffe066, 0 0 4px #fff; } }
+@keyframes revealCorrect { 0%, 100% { transform: none; } 30% { transform: scale(1.06); } 60% { transform: scale(1); } 80% { transform: scale(1.03); } }
+
+/* ---------- Toasts (Serien-Meilensteine) ---------- */
+
+.fx-toast {
+  top: 16%;
+  left: 50%;
+  padding: 10px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff59c;
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font: 900 18px/1.2 var(--font-body);
+  white-space: nowrap;
+  animation: toastIn 1.8s cubic-bezier(.3, 1.6, .5, 1) forwards;
+}
+
+@keyframes toastIn {
+  0% { opacity: 0; transform: translate(-50%, 20px) scale(.6) rotate(-6deg); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.08) rotate(-3deg); }
+  25% { transform: translate(-50%, 0) scale(1) rotate(-3deg); }
+  85% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(-3deg); }
+  100% { opacity: 0; transform: translate(-50%, -16px) scale(.96) rotate(-3deg); }
+}
+
+/* ---------- Flavia lebt: Blase poppt, Avatar wechselt Stimmung ---------- */
+
+.flavia-bubble.visible { animation: bubblePop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.flavia-bubble > span { transition: transform .3s cubic-bezier(.3, 1.8, .5, 1), background .3s; font-size: 22px; }
+.flavia-bubble.visible > span { animation: avatarBounce .6s cubic-bezier(.3, 1.8, .5, 1) .1s both; }
+.flavia-bubble.mood-good > span { background: #d9ffd6; }
+.flavia-bubble.mood-hot > span { background: linear-gradient(135deg, #ffe066, #ff9f1c); }
+.flavia-bubble.mood-rescue > span { background: #c8f0ff; }
+.flavia-bubble.mood-bad > span { background: #ffe0e4; }
+.flavia-bubble.mood-bad > span { animation-name: avatarShake; }
+
+@keyframes bubblePop {
+  0% { transform: translateY(14px) scale(.94); }
+  100% { transform: none; }
+}
+@keyframes avatarBounce { 0% { transform: scale(.3) rotate(-20deg); } 100% { transform: none; } }
+@keyframes avatarShake { 0% { transform: scale(.5); } 40% { transform: rotate(-14deg); } 60% { transform: rotate(12deg); } 80% { transform: rotate(-6deg); } 100% { transform: none; } }
+
+/* ---------- Vorhang vor dem Ergebnis ---------- */
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #5b1a4a, #1d0b1f 70%);
+  color: #ffe6f3;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+
+.curtain[hidden] { display: none; }
+.curtain.show { opacity: 1; }
+
+.curtain-inner { text-align: center; }
+.curtain-emoji { display: block; font-size: 84px; animation: drum .18s ease-in-out infinite alternate; }
+.curtain p {
+  margin-top: 14px;
+  font-family: var(--font-neon);
+  font-size: 30px;
+  text-shadow: 0 0 6px #fff, 0 0 16px #ff4fa3, 0 0 34px #ff4fa3;
+}
+
+@keyframes drum { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(8deg) translateY(-6px); } }
+
+/* ---------- Ergebnis: Antwort-Profil, Einsicht, Verfolgerjagd ---------- */
+
+.relationship-fill { transition: width 1.6s cubic-bezier(.2, .9, .25, 1) !important; }
+.relationship-marker { transition: left 1.6s cubic-bezier(.2, .9, .25, 1) !important; }
+
+.answer-profile {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  margin: 4px 0 10px;
+}
+
+.profile-pill {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font: 900 13px/1 var(--font-body);
+  animation: pillIn .35s cubic-bezier(.3, 1.6, .5, 1) calc(.9s + var(--i) * 45ms) both;
+}
+
+.profile-pill.hit { background: #d9ffd6; color: #14532d; }
+.profile-pill.miss { background: #ffe0e4; color: #8a1030; }
+.profile-pill.open { background: #f4ecf0; color: #b293a2; border-style: dashed; }
+
+@keyframes pillIn { from { opacity: 0; transform: scale(.3) rotate(-20deg); } to { opacity: 1; transform: none; } }
+
+.result-insight,
+.result-chase {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font: 700 14px/1.4 var(--font-body);
+}
+
+.result-insight:empty,
+.result-chase:empty { display: none; }
+
+.result-chase {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: #fff59c;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 900;
+  transform: rotate(-1deg);
+}
+
+.ranked-cta {
+  width: 100%;
+  margin: 0 0 12px;
+  min-height: 50px;
+  border: 3px dashed var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--swiss);
+  font: 900 16px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.ranked-cta:hover { background: #fff4f8; }
+
+.result-card.practice-result::after {
+  content: "Übungsrunde";
+  position: absolute;
+  top: 18px;
+  right: -8px;
+  padding: 5px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: 900 11px/1 var(--font-body);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transform: rotate(8deg);
+}
+
+/* ---------- Weiterspielen nach Reload ---------- */
+
+.resume-banner {
+  width: 100%;
+  max-width: 430px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fff59c;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-align: left;
+}
+
+.resume-banner[hidden] { display: none; }
+.resume-emoji { font-size: 28px; }
+.resume-banner p { margin: 0; color: var(--ink); font: 800 14px/1.35 var(--font-body); }
+.resume-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.primary-button.small { min-width: 0; padding: 11px 16px; font-size: 14px; }
+
+/* ---------- Rangliste: Skelett & Fehler ---------- */
+
+.board-row.skeleton {
+  height: 58px;
+  border-color: #f0dbe4;
+  box-shadow: none;
+  background: linear-gradient(90deg, #fbeff4 0%, #fff 50%, #fbeff4 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.1s linear infinite;
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.board-status.error { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* ---------- Teilen-Fenster ---------- */
+
+.share-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: end center;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(29, 11, 31, 0);
+  transition: background .25s ease;
+}
+
+.share-sheet[hidden] { display: none; }
+.share-sheet.open { background: rgba(29, 11, 31, .6); }
+
+.share-panel {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 18px 18px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--ink);
+  text-align: center;
+  transform: translateY(110%);
+  transition: transform .35s cubic-bezier(.3, 1.3, .5, 1);
+}
+
+.share-sheet.open .share-panel { transform: none; }
+
+.share-panel h3 { margin: 0 0 10px; color: var(--ink); font: 400 24px/1.1 var(--font-display); }
+
+#share-preview {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 46dvh;
+  margin: 0 auto 10px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+  -webkit-touch-callout: default;
+}
+
+.share-tip { margin: 0 0 12px; color: #7a5368; font: 700 13px/1.35 var(--font-body); }
+.share-actions { display: grid; gap: 8px; }
+.share-actions .primary-button { width: 100%; }
+.share-actions .text-button { display: block; margin: 0; text-decoration: none; text-align: center; }
+.share-actions [hidden] { display: none; }
+
+.share-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font: 900 22px/1 var(--font-body);
+  cursor: pointer;
+}
+
+/* ---------- Pop-Effekte nicht über die Frage legen ---------- */
+
+.fx-pop,
+.fx-dance { top: 21% !important; font-size: 84px !important; }
+.fx-pop.small { top: 18% !important; font-size: 60px !important; }
+.fx-heart { top: 38% !important; }
+
+/* Krönchen nicht in die Überschrift */
+@media (min-width: 601px) {
+  .result-card { margin-top: 64px !important; }
+}
+
+/* ---------- Touch-Ziele mind. 44-48 px ---------- */
+
+.sound-button,
+.brand-button { min-width: 44px; min-height: 44px; }
+.next-button { min-height: 44px; }
+.text-button.small { min-height: 40px; }
+
+/* ---------- Sehr schmale Handys (320 px) ---------- */
+
+@media (max-width: 360px) {
+  .quiz-tools { gap: 4px; }
+  .streak { min-width: 30px; font-size: 11px; }
+  .life { font-size: 14px; }
+  .round-label { font-size: 11px; letter-spacing: .5px; }
+  .answers { gap: 6px; }
+  .answer-button { font-size: 11.5px; padding: 6px; }
+  .answer-letter { display: none; }
+  .mode-options { grid-template-columns: 1fr; }
+  .fx-toast { font-size: 15px; }
+  .answer-profile { gap: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura, .life, .streak, .flavia-bubble, .flavia-bubble > span, .curtain-emoji, .profile-pill, .board-row.skeleton, .answer-button.reveal-correct {
+    animation: none !important;
+  }
+  .share-panel, .curtain { transition: none; }
+}

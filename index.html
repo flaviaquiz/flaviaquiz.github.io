@@ -2,7 +2,7 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ff9cc4" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Flavias Quiz</title>
@@ -16,13 +16,19 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://flaviaquiz.github.io/og-image.png" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Flavias Quiz" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gochi+Hand&family=Pacifico&family=Nunito:wght@500;600;700;800;900&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=flavia-3" />
+    <link rel="stylesheet" href="styles.css?v=7" />
+    <link rel="stylesheet" href="polish.css?v=7" />
   </head>
   <body>
+    <div class="aura" aria-hidden="true"></div>
     <div class="petals" aria-hidden="true"></div>
     <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
     <div class="scene-stickers" id="scene-stickers" aria-hidden="true"></div>
@@ -50,6 +56,15 @@
           <small>20 Runden · 3 Leben · 1 Rangliste</small>
         </p>
 
+        <div class="resume-banner" id="resume-banner" hidden>
+          <span class="resume-emoji" aria-hidden="true">⏸️</span>
+          <p></p>
+          <div class="resume-actions">
+            <button class="primary-button small" id="resume-continue" type="button">Weiterspielen →</button>
+            <button class="text-button small" id="resume-discard" type="button">Neu starten</button>
+          </div>
+        </div>
+
         <form class="player-form" id="player-form" novalidate>
           <div class="field">
             <label class="field-label" for="player-name">Wie heisst du?</label>
@@ -61,6 +76,8 @@
                 type="text"
                 maxlength="24"
                 autocomplete="nickname"
+                autocapitalize="words"
+                enterkeyhint="go"
                 placeholder="Dein Name"
                 aria-describedby="name-error"
                 required
@@ -86,7 +103,7 @@
                 <span class="mode-card">
                   <span class="mode-icon" aria-hidden="true">✿</span>
                   <strong>Nur üben</strong>
-                  <small>Wird nicht gespeichert</small>
+                  <small>Zum Reinschnuppern, kommt nicht in die Rangliste</small>
                 </span>
               </label>
             </div>
@@ -161,26 +178,26 @@
         <div class="result-card">
           <div class="avatar flavia-badge" aria-hidden="true"><span class="badge-crown">👑</span>F</div>
           <p class="result-player">Für <strong id="result-player"></strong> 💌</p>
-          <p class="result-kicker" id="result-kicker">Verrückt! Du kennst mich...</p>
-          <h2 id="result-title">Fast perfekt!</h2>
+          <p class="result-kicker" id="result-kicker"></p>
+          <h2 id="result-title">Mein Urteil</h2>
 
           <div class="score-ring" id="score-ring">
             <div>
-              <strong id="score-value">7</strong>
-              <span id="score-total">von 20 Runden</span>
+              <strong id="score-value">0</strong>
+              <span id="score-total">von 20 richtig</span>
             </div>
           </div>
 
-          <p class="recognition" id="recognition">Du erkennst mich ziemlich gut.</p>
+          <p class="recognition" id="recognition"></p>
 
           <div class="stats">
             <div>
-              <span class="stat-value" id="flavia-mentions">7</span>
-              <span class="stat-label">Runden geschafft</span>
+              <span class="stat-value" id="flavia-mentions">0</span>
+              <span class="stat-label">Richtige</span>
             </div>
             <div>
-              <span class="stat-value" id="accuracy-value">70%</span>
-              <span class="stat-label">Erkennung</span>
+              <span class="stat-value" id="accuracy-value">0%</span>
+              <span class="stat-label">Trefferquote</span>
             </div>
           </div>
 
@@ -211,11 +228,19 @@
             </div>
           </div>
 
+          <div class="answer-profile" id="answer-profile" role="img" aria-label="Deine Antworten"></div>
+          <p class="result-insight" id="result-insight"></p>
+          <p class="result-chase" id="result-chase" aria-live="polite"></p>
+
+          <button class="ranked-cta" id="ranked-cta" type="button" hidden>
+            ♛ Jetzt gewertet spielen
+          </button>
+
           <div class="result-actions">
             <button class="primary-button" id="restart-button" type="button">
               Nochmal spielen <span aria-hidden="true">↻</span>
             </button>
-            <button class="share-button" id="share-button" type="button" aria-label="Quiz-Link teilen">
+            <button class="share-button" id="share-button" type="button" aria-label="Ergebnis als Bild teilen">
               <span aria-hidden="true">♡</span> Teilen
             </button>
           </div>
@@ -253,8 +278,29 @@
       </section>
     </main>
 
+    <div class="curtain" id="curtain" hidden aria-live="assertive">
+      <div class="curtain-inner">
+        <span class="curtain-emoji" aria-hidden="true">🥁</span>
+        <p>Flavia rechnet...</p>
+      </div>
+    </div>
+
+    <div class="share-sheet" id="share-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="share-panel">
+        <button class="share-close" id="share-close" type="button" aria-label="Schliessen">×</button>
+        <h3 id="share-title">Dein Story-Bild 💌</h3>
+        <img id="share-preview" alt="Vorschau deines Ergebnis-Bildes" />
+        <p class="share-tip" id="share-tip"></p>
+        <div class="share-actions">
+          <button class="primary-button" id="share-native" type="button">Teilen 📲</button>
+          <a class="text-button" id="share-download" download="flavias-quiz.png">Bild speichern ⬇️</a>
+          <button class="text-button" id="share-copy" type="button">Text + Link kopieren</button>
+        </div>
+      </div>
+    </div>
+
     <script src="vendor/confetti.js"></script>
     <script src="config.js?v=1"></script>
-    <script src="script.js?v=flavia-4"></script>
+    <script src="script.js?v=7"></script>
   </body>
 </html>

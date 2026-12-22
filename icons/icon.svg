@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#ff9cc4"/>
+  <g fill="#fff" fill-opacity=".35"><path d="M60 40h16v20h20v16H76v20H60V76H40V60h20z"/><path d="M420 400h16v20h20v16h-20v20h-16v-20h-20v-16h20z"/></g>
+  <circle cx="256" cy="270" r="168" fill="#4a1430"/>
+  <circle cx="248" cy="260" r="168" fill="#e30a3a"/>
+  <circle cx="248" cy="260" r="168" fill="none" stroke="#4a1430" stroke-width="16"/>
+  <text x="248" y="262" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="230" fill="#fff" stroke="#4a1430" stroke-width="14" paint-order="stroke">F</text>
+  <path d="M340 92l22 34 36-18-10 42-46 6-46-6-10-42 36 18z" fill="#ffe066" stroke="#4a1430" stroke-width="10" stroke-linejoin="round" transform="rotate(14 340 110)"/>
+</svg>
