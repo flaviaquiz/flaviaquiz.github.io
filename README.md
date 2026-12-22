@@ -51,7 +51,7 @@ geht im Supabase-Dashboard unter **Table Editor → leaderboard**.
    Danach ist das Quiz unter <https://flaviaquiz.github.io> erreichbar.
 
 Alte Links auf das Repo leitet GitHub automatisch weiter, die alte Pages-Adresse
-`mohammedras1.github.io/Flavia-Quiz` aber nicht.
+`flaviaquiz.github.io` aber nicht.
 
 ## Veröffentlichung
 

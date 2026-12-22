@@ -847,6 +847,7 @@ function chooseAnswer(index) {
     answerSticker.textContent = ["Mega guet! ✓", "Treffer! 🔥", "Slay! 💖", "Hammer! ✨", "Chapeau! 🎩"][Math.floor(Math.random() * 5)];
     answerSticker.className = "answer-sticker good show";
     playTone("good");
+    if (navigator.vibrate) navigator.vibrate(30);
   } else {
     mistakes += 1;
     currentStreak = 0;
@@ -863,6 +864,7 @@ function chooseAnswer(index) {
     answerSticker.textContent = ["Oje, nei! 🙈", "Voll daneben 😅", "Cringe, aber süss", "Nope! 🙃", "Hoppla! 🫠"][Math.floor(Math.random() * 5)];
     answerSticker.className = "answer-sticker bad show";
     playTone("bad");
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
   }
 
   updateStreak();
@@ -1121,27 +1123,98 @@ document.querySelector("#home-button").addEventListener("click", () => {
   }
 });
 document.querySelector("#result-home-button").addEventListener("click", () => showScreen(welcomeScreen));
-document.querySelector("#share-button").addEventListener("click", async () => {
-  const url = `${location.origin}${location.pathname}`;
-  const text = `Ich habe ${score} von ${questions.length} Fragen in Flavias Quiz richtig! Schaffst du mehr? 💖`;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: "Flavias Quiz", text, url });
-      return;
-    } catch (error) {
-      if (error && error.name === "AbortError") return;
+// Ergebnis als Story-Bild (1080x1350) zeichnen
+async function resultImage() {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext("2d");
+  const ink = "#4a1430";
+  ctx.fillStyle = "#ff9cc4";
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillStyle = "rgba(255,255,255,.3)";
+  for (let y = 20; y < 1350; y += 90) {
+    for (let x = 20; x < 1080; x += 90) {
+      ctx.fillRect(x + 14, y, 14, 42);
+      ctx.fillRect(x, y + 14, 42, 14);
     }
   }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const outlined = (text, x, y, size, fill = "#fff") => {
+    ctx.font = `${size}px "Bagel Fat One", sans-serif`;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = size / 9;
+    ctx.fillStyle = "#e30a3a";
+    ctx.fillText(text, x + size / 16, y + size / 14);
+    ctx.strokeStyle = ink;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+  };
+  ctx.fillStyle = "#000";
+  ctx.font = '120px sans-serif';
+  [["🐈", 140, 150], ["🧂", 940, 160], ["🥒", 150, 1200], ["💖", 930, 1210]].forEach(([e, x, y]) => ctx.fillText(e, x, y));
+  ctx.fillStyle = ink;
+  ctx.font = '54px "Gochi Hand", cursive';
+  ctx.fillText("Ich habe Flavias Quiz gespielt!", 540, 190);
+  outlined("Flavias Quiz", 540, 320, 120);
+  // Karte
+  ctx.fillStyle = ink;
+  ctx.beginPath(); ctx.roundRect(130, 450, 840, 600, 48); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.roundRect(118, 436, 840, 600, 48); ctx.fill();
+  ctx.lineWidth = 8; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.font = '900 46px Nunito, sans-serif';
+  ctx.fillText(playerName, 538, 520);
+  outlined(String(score), 538, 690, 260, "#ff4fa3");
+  ctx.fillStyle = "#9b6b80";
+  ctx.font = '800 40px Nunito, sans-serif';
+  ctx.fillText(`von ${questions.length} richtig`, 538, 840);
+  ctx.fillStyle = "#e30a3a";
+  ctx.font = '50px "Gochi Hand", cursive';
+  ctx.fillText(document.querySelector("#result-title").textContent, 538, 940);
+  ctx.fillStyle = ink;
+  ctx.font = '900 44px Nunito, sans-serif';
+  ctx.fillText("Schaffst du mehr? 👀", 540, 1130);
+  ctx.font = '800 38px Nunito, sans-serif';
+  ctx.fillText("flaviaquiz.github.io", 540, 1200);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
+document.querySelector("#share-button").addEventListener("click", async () => {
+  const button = document.querySelector("#share-button");
+  const url = "https://flaviaquiz.github.io/";
+  const text = `Ich habe ${score} von ${questions.length} Fragen in Flavias Quiz richtig! Schaffst du mehr? 💖`;
   try {
+    const blob = await resultImage();
+    const file = blob && new File([blob], "flavias-quiz.png", { type: "image/png" });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: `${text} ${url}` });
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({ title: "Flavias Quiz", text, url });
+      return;
+    }
+    if (file) {
+      // Desktop: Bild herunterladen und Text kopieren
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = "flavias-quiz.png";
+      link.click();
+    }
     await navigator.clipboard.writeText(`${text} ${url}`);
-    const button = document.querySelector("#share-button");
     const original = button.innerHTML;
-    button.textContent = "Kopiert!";
-    window.setTimeout(() => {
-      button.innerHTML = original;
-    }, 1600);
-  } catch (_) {}
+    button.textContent = "Gespeichert!";
+    window.setTimeout(() => { button.innerHTML = original; }, 1600);
+  } catch (error) {
+    if (error && error.name === "AbortError") return;
+  }
 });
+
 
 document.querySelector("#sound-button").addEventListener("click", (event) => {
   soundEnabled = !soundEnabled;
