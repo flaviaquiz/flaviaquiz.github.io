@@ -32,7 +32,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gochi+Hand&family=Pacifico&family=Nunito:wght@500;600;700;800;900&display=swap" />
     <link rel="stylesheet" href="styles.css?v=7" />
-    <link rel="stylesheet" href="polish.css?v=12" />
+    <link rel="stylesheet" href="polish.css?v=10" />
   </head>
   <body>
     <div class="aura" aria-hidden="true"></div>
@@ -53,7 +53,6 @@
           <button type="button" tabindex="-1" class="sticker s8" data-fx="🎈">🎈</button>
         </div>
 
-        <div class="welcome-hero">
         <div class="swiss-flag" aria-hidden="true"></div>
         <p class="eyebrow">Hoi du! Willkommen in...</p>
         <h1 id="welcome-title"><span class="title-word">Flavias</span> <em class="title-word">Quiz</em></h1>
@@ -63,11 +62,9 @@
           <span class="signature">xoxo, Flavia</span>
           <small>20 Runden · 3 Leben · 1 Rangliste</small>
         </p>
-        </div>
 
-        <div class="welcome-panel">
         <div class="resume-banner" id="resume-banner" hidden>
-          <span class="mode-icon resume-emoji" aria-hidden="true"></span>
+          <span class="resume-emoji" aria-hidden="true">⏸️</span>
           <p></p>
           <div class="resume-actions">
             <button class="primary-button small" id="resume-continue" type="button">Weiterspielen →</button>
@@ -121,14 +118,13 @@
           </fieldset>
 
           <button class="primary-button" id="start-button" type="submit">
-            Los geht's! <span class="cross" aria-hidden="true"></span>
+            Los geht's! <span aria-hidden="true">🇨🇭</span>
           </button>
         </form>
 
         <button class="text-button" id="welcome-leaderboard-button" type="button">
           <span aria-hidden="true">♛</span> Rangliste ansehen
         </button>
-        </div>
         </div>
       </section>
 
@@ -142,13 +138,13 @@
           </div>
           <div class="quiz-tools">
             <div class="streak" id="streak" aria-label="Aktuelle Treffer-Serie">0×</div>
+            <div class="lives" id="lives" aria-label="3 Leben"></div>
             <button class="sound-button" id="sound-button" type="button" aria-label="Töne ausschalten" aria-pressed="true">♪</button>
           </div>
         </header>
 
         <div class="player-strip">
           <span class="player-chip"><span aria-hidden="true">♡</span> <span id="quiz-player"></span></span>
-          <div class="lives" id="lives" aria-label="3 Leben"></div>
           <span class="mode-badge" id="mode-badge">♛ Gewertet</span>
         </div>
 
@@ -203,16 +199,23 @@
 
           <div class="stats">
             <div>
+              <span class="stat-value" id="flavia-mentions">0</span>
+              <span class="stat-label">Richtige</span>
+            </div>
+            <div>
               <span class="stat-value" id="accuracy-value">0%</span>
               <span class="stat-label">Trefferquote</span>
             </div>
+          </div>
+
+          <div class="extra-stats">
             <div>
-              <span class="stat-value" id="best-streak">0</span>
-              <span class="stat-label">Beste Serie</span>
+              <span id="best-streak">0</span>
+              <small>Beste Serie</small>
             </div>
             <div>
-              <span class="stat-value" id="best-score">0/20</span>
-              <span class="stat-label">Dein Rekord</span>
+              <span id="best-score">0/20</span>
+              <small>Persönlicher Rekord</small>
             </div>
           </div>
 
@@ -305,6 +308,6 @@
 
     <script src="vendor/confetti.js"></script>
     <script src="config.js?v=1"></script>
-    <script src="script.js?v=11"></script>
+    <script src="script.js?v=10"></script>
   </body>
 </html>
