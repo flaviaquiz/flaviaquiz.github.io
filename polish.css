@@ -791,9 +791,9 @@ body:not(.reveal) .answer-sticker { position: absolute; }
 
 /* Sticker sitzen auf den Kartenecken, Tiere spazieren auf der Oberkante */
 .scene-stickers { position: absolute; z-index: 2; }
-.scene-sticker.pos-0 { top: calc(var(--card-top, 150px) - 14px); left: max(4px, calc(50% - 408px)); }
-.scene-sticker.pos-1 { top: calc(var(--card-top, 150px) - 14px); right: max(4px, calc(50% - 408px)); }
-.scene-sticker.pos-2 { top: calc(var(--card-bottom, 500px) - 44px); bottom: auto; left: max(4px, calc(50% - 408px)); }
+.scene-sticker.pos-0 { top: calc(var(--card-top, 150px) - 14px); left: max(10px, calc(50% - 408px)); }
+.scene-sticker.pos-1 { top: calc(var(--card-top, 150px) - 14px); right: max(12px, calc(50% - 408px)); }
+.scene-sticker.pos-2 { top: calc(var(--card-bottom, 500px) - 44px); bottom: auto; left: max(10px, calc(50% - 408px)); }
 .fx-walk, .fx-crash { top: calc(var(--card-top, 150px) - .92em); bottom: auto; font-size: 38px; }
 
 /* Randleuchten schmaler, damit helle Szenen nicht braun werden */
