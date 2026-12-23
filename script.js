@@ -1608,6 +1608,11 @@ function resultBadges() {
   return badges.slice(0, 4);
 }
 
+// Bei 20 von 20 kann niemand mehr schaffen
+function challengeText() {
+  return score === questions.length ? "Schaffst du das auch?" : "Schaffst du mehr?";
+}
+
 let lastResultDuration = 0;
 async function resultImage() {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -1725,7 +1730,7 @@ async function resultImage() {
 
   ctx.fillStyle = ink;
   ctx.font = '900 50px Nunito, sans-serif';
-  ctx.fillText("Schaffst du mehr? 👀", W / 2, 1478);
+  ctx.fillText(`${challengeText()} 👀`, W / 2, 1478);
   ctx.font = '900 40px Nunito, sans-serif';
   ctx.fillStyle = "#fff";
   const url = "flaviaquiz.github.io";
@@ -1742,7 +1747,7 @@ const shareSheet = document.querySelector("#share-sheet");
 let shareFile = null;
 let shareUrl = "";
 function shareText() {
-  return `Ich habe ${score} von ${questions.length} Fragen in Flavias Quiz richtig! Schaffst du mehr? 💖 https://flaviaquiz.github.io/`;
+  return `Ich habe ${score} von ${questions.length} Fragen in Flavias Quiz richtig! ${challengeText()} 💖 https://flaviaquiz.github.io/`;
 }
 function closeShareSheet() {
   shareSheet.classList.remove("open");

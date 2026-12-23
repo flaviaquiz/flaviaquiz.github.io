@@ -550,3 +550,19 @@ body.streak-1 .streak::after { top: -15px; right: -5px; margin: 0; font-size: 14
 @media (max-height: 500px) and (hover: none) and (orientation: landscape) {
   .answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Desktop: Titel exakt in der Mitte, egal wie breit die Knöpfe links und rechts sind */
+@media (min-width: 601px) {
+  .quiz-header { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .quiz-header > :first-child { justify-self: start; }
+  .quiz-header > :last-child { justify-self: end; }
+}
+
+/* Podest: lange Namen umbrechen statt abschneiden */
+.podium-step strong {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  line-height: 1.15;
+}
