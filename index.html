@@ -33,8 +33,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gochi+Hand&family=Pacifico&family=Nunito:wght@500;600;700;800;900&display=swap" />
     <link rel="stylesheet" href="styles.css?v=7" />
     <link rel="stylesheet" href="polish.css?v=12" />
+    <link rel="stylesheet" href="poster.css?v=1" />
   </head>
-  <body>
+  <body data-screen="welcome">
     <div class="aura" aria-hidden="true"></div>
     <div class="petals" aria-hidden="true"></div>
     <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
@@ -164,6 +165,7 @@
           <div class="answers" id="answers"></div>
         </article>
 
+        <div class="verdict">
         <div class="reaction-zone" aria-live="polite">
           <div class="answer-sticker" id="answer-sticker">Super Antwort!</div>
         </div>
@@ -172,6 +174,7 @@
           <span aria-hidden="true">F</span>
           <p id="flavia-comment">Bereit für die erste Runde?</p>
           <button class="next-button" id="next-button" type="button">Weiter →</button>
+        </div>
         </div>
       </section>
 
@@ -305,6 +308,6 @@
 
     <script src="vendor/confetti.js"></script>
     <script src="config.js?v=1"></script>
-    <script src="script.js?v=11"></script>
+    <script src="script.js?v=12"></script>
   </body>
 </html>
