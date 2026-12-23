@@ -578,7 +578,7 @@ function handleStart(event) {
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DAY_BG = "#ff9cc4";
 // Vor der Antwort sieht jede Frage gleich aus, damit nichts die Lösung verrät
-const NEUTRAL_SCENE = { bg: "#ffb8d6", stickers: [] };
+const NEUTRAL_SCENE = { bg: "#ffdcc8", stickers: ["❓", "✨", "🤔"] };
 
 // Tiere, die auftauchen, sobald sie in einer Antwort oder im Namen vorkommen
 const animalMap = [
@@ -975,7 +975,6 @@ function updateStreak() {
 }
 
 function showScreen(screen) {
-  document.body.dataset.screen = screen.id;
   clearEffects();
   if (screen === welcomeScreen || screen === leaderboardScreen) applyScene({});
   if (screen !== quizScreen) clearQuizClasses();
@@ -1036,7 +1035,6 @@ function placeOnCard() {
   for (let node = card; node; node = node.offsetParent) top += node.offsetTop;
   document.body.style.setProperty("--card-top", `${top}px`);
   document.body.style.setProperty("--card-bottom", `${top + card.offsetHeight}px`);
-  document.body.style.setProperty("--verdict", `${document.querySelector(".verdict").offsetHeight}px`);
 }
 window.addEventListener("resize", placeOnCard);
 
@@ -1134,7 +1132,6 @@ function chooseAnswer(index) {
     else if (currentStreak >= 3) setMood("🔥", "hot");
     else setMood("😍", "good");
     answerSticker.className = "answer-sticker good show";
-    window.setTimeout(placeOnCard, 0);
     playTone("good");
     if (navigator.vibrate) navigator.vibrate(30);
   } else {
@@ -1156,7 +1153,6 @@ function chooseAnswer(index) {
     else setMood("🙈", "bad");
     Sound.sigh();
     answerSticker.className = "answer-sticker bad show";
-    window.setTimeout(placeOnCard, 0);
     playTone("bad");
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
   }
@@ -1290,8 +1286,8 @@ document.addEventListener("keydown", (event) => {
 
 function showResult() {
   clearRun();
-  // Plakatrot, nur 20 von 20 bekommt die goldene Nacht
-  applyScene({ night: score === questions.length, bg: "#e30a3a" });
+  applyScene({ night: true });
+  sceneStickers.innerHTML = "";
   showScreen(resultScreen);
   const durationMs = Date.now() - quizStartedAt;
   lastResultDuration = durationMs;
@@ -1637,66 +1633,167 @@ async function resultImage() {
   const ctx = canvas.getContext("2d");
   const ink = "#4a1430";
   const swiss = "#e30a3a";
+  const percentage = Math.round((score / questions.length) * 100);
+
   const perfect = score === questions.length;
   const font = (size, family) => { ctx.font = `${size}px ${family}`; };
   const hand = '"Gochi Hand", cursive';
   const display = '"Bagel Fat One", sans-serif';
   const body = "Nunito, sans-serif";
+  const onBackground = perfect ? "#ffe6f3" : ink;
+  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  // Plakat wie im Spiel: volle Fläche, ein riesiges Kreuz; 20 von 20 in goldener Nacht
-  const paper = "#fff";
-  const accent = perfect ? "#ffd34f" : paper;
-  ctx.fillStyle = perfect ? "#2a0a2c" : swiss;
+  // Hintergrund: Schweizer Kreuze am Tag, Zürich bei Nacht für 20 von 20
+  ctx.fillStyle = perfect ? "#2a0f2e" : "#ff9cc4";
   ctx.fillRect(0, 0, W, H);
+  // Strahlen hinter der Karte ziehen den Blick auf die Punktzahl
   ctx.save();
-  ctx.translate(W * 0.78, 980);
-  ctx.rotate(-0.157);
-  ctx.fillStyle = perfect ? "rgba(255,79,163,.16)" : "rgba(120,0,38,.26)";
-  ctx.fillRect(-215, -740, 430, 1480);
-  ctx.fillRect(-740, -215, 525, 430);
-  ctx.fillRect(215, -215, 525, 430);
+  ctx.translate(W / 2, 900);
+  ctx.fillStyle = perfect ? "rgba(255,79,163,.2)" : "rgba(255,255,255,.17)";
+  for (let i = 0; i < 12; i += 1) {
+    const angle = (i * Math.PI) / 6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle) * 1400, Math.sin(angle) * 1400);
+    ctx.lineTo(Math.cos(angle + Math.PI / 12) * 1400, Math.sin(angle + Math.PI / 12) * 1400);
+    ctx.fill();
+  }
   ctx.restore();
+  ctx.fillStyle = perfect ? "rgba(255,230,243,.1)" : "rgba(255,255,255,.26)";
+  for (let y = 48; y < H; y += 144) {
+    for (let x = 36; x < W; x += 144) {
+      ctx.fillRect(x + 16, y, 16, 48);
+      ctx.fillRect(x, y + 16, 48, 16);
+    }
+  }
+
+  const outlined = (text, x, y, size, fill = "#fff") => {
+    font(size, display);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = size / 9;
+    ctx.fillStyle = ctx.strokeStyle = swiss;
+    ctx.strokeText(text, x + size / 16, y + size / 14);
+    ctx.fillText(text, x + size / 16, y + size / 14);
+    ctx.strokeStyle = ink;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+  };
+  // Emoji mit weissem Stickerrand
+  const sticker = (emoji, x, y, size, tilt) => {
+    const cut = document.createElement("canvas");
+    cut.width = cut.height = size * 1.6;
+    const c = cut.getContext("2d");
+    c.font = `${size}px sans-serif`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(emoji, size * 0.8, size * 0.8);
+    const edge = document.createElement("canvas");
+    edge.width = edge.height = cut.width;
+    const e = edge.getContext("2d");
+    for (let i = 0; i < 24; i += 1) {
+      e.drawImage(cut, Math.cos((i * Math.PI) / 12) * 9, Math.sin((i * Math.PI) / 12) * 9);
+    }
+    e.globalCompositeOperation = "source-in";
+    e.fillStyle = "#fff";
+    e.fillRect(0, 0, edge.width, edge.height);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((tilt * Math.PI) / 180);
+    ctx.drawImage(edge, -size * 0.8, -size * 0.8);
+    ctx.drawImage(cut, -size * 0.8, -size * 0.8);
+    ctx.restore();
+  };
+  const box = (x, y, w, h, radius, fill, shadow, line) => {
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.roundRect(x + shadow, y + shadow, w, h, radius); ctx.fill();
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.fill();
+    ctx.lineWidth = line; ctx.strokeStyle = ink; ctx.stroke();
+  };
 
   // Oben und unten je rund 250 px frei für die Story-Bedienung
-  const left = 84, wide = W - left * 2;
-  const line = (text, y, spec, max, min, color = paper) => {
-    ctx.fillStyle = color;
-    ctx.fillText(fitFont(ctx, text, spec, max, min, wide), left, y);
-  };
-  ctx.textAlign = "left";
-  line(perfect ? "20 von 20! Fehlerlos" : "Ich habe gespielt:", 270, `{s}px ${hand}`, 66, 50);
-  line("Flavias Quiz", 378, `{s}px ${display}`, 156, 120);
-  line(`Für ${playerName}`, 500, `900 {s}px ${body}`, 50, 34);
+  ctx.fillStyle = onBackground;
+  font(62, hand);
+  ctx.fillText(perfect ? "20 von 20! Fehlerlos" : "Ich habe gespielt:", W / 2, 262);
+  ctx.save();
+  ctx.translate(W / 2, 382);
+  ctx.rotate(-0.035);
+  outlined("Flavias Quiz", 0, 0, 156);
+  ctx.restore();
 
-  font(700, display);
-  ctx.fillStyle = accent;
-  ctx.fillText(String(score), left - 20, 860);
-  const numberWidth = ctx.measureText(String(score)).width;
-  font(64, display);
-  if (left + numberWidth + 200 < W) {
-    ctx.fillText(`von ${questions.length}`, left + numberWidth, 1030);
-    ctx.fillText("richtig", left + numberWidth, 1096);
-  } else {
-    ctx.fillText(`von ${questions.length} richtig`, left, 1172);
-  }
-  line(document.querySelector("#result-title").textContent, 1268, `{s}px ${display}`, 88, 50, accent);
+  // Karte
+  const cx = 100, cy = 550, cw = 880, ch = 760;
+  box(cx, cy, cw, ch, 64, "#fff", 18, 10);
+
+  // Namensschild auf der Kartenkante
+  font(54, body);
+  const label = fitFont(ctx, `Für ${playerName}`, "900 {s}px Nunito, sans-serif", 54, 34, 600);
+  const labelWidth = ctx.measureText(label).width + 88;
+  ctx.save();
+  ctx.translate(W / 2, cy);
+  ctx.rotate(-0.025);
+  box(-labelWidth / 2, -50, labelWidth, 100, 24, "#fff59c", 8, 7);
+  ctx.fillStyle = ink;
+  ctx.fillText(label, 0, 4);
+  ctx.restore();
+
+  outlined(String(score), W / 2, cy + 255, 370, perfect ? "#ffd34f" : "#ff4fa3");
+  ctx.fillStyle = "#7a5368";
+  ctx.font = `800 48px ${body}`;
+  ctx.fillText(`von ${questions.length} richtig`, W / 2, cy + 478);
+
+  ctx.fillStyle = ink;
+  const title = document.querySelector("#result-title").textContent;
+  fitFont(ctx, title, `{s}px ${display}`, 62, 44, cw - 130);
+  ctx.fillText(title, W / 2, cy + 568);
+
+  // Urteils-Balken Fremde -> Seelenverwandte
+  const bx = cx + 80, bw = cw - 160, by = cy + 646;
+  const filled = Math.max(26, (bw * percentage) / 100);
+  ctx.fillStyle = "#f9d5e3";
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, 26, 13); ctx.fill();
+  ctx.fillStyle = swiss;
+  ctx.beginPath(); ctx.roundRect(bx, by, filled, 26, 13); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = ink;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, 26, 13); ctx.stroke();
+  sticker("💖", bx + Math.min(bw - 14, filled), by + 13, 64, 0);
+  ctx.fillStyle = "#7a5368";
+  ctx.font = `800 34px ${body}`;
+  ctx.textAlign = "left"; ctx.fillText("Fremde", bx, by + 78);
+  ctx.textAlign = "right"; ctx.fillText("Seelenverwandte", bx + bw, by + 78);
+  ctx.textAlign = "center";
+
+  // Sticker kleben auf den Kartenecken und lassen den Text frei
+  if (perfect) sticker("👑", W / 2 + 262, cy + 142, 140, 18);
+  sticker("🎉", cx + 26, cy + 60, 160, -10);
+  sticker(perfect ? "🪩" : "🦋", cx + cw - 20, perfect ? cy + 350 : cy + 70, 160, 12);
 
   // Auszeichnungen: garantiert eine Zeile, sonst die letzten weglassen
-  ctx.font = `900 42px ${body}`;
   const badges = resultBadges().slice(0, 3);
-  while (badges.length > 1 && ctx.measureText(badges.join("   ")).width > wide) badges.pop();
-  ctx.fillStyle = paper;
-  ctx.fillText(badges.join("   "), left, 1356);
+  ctx.font = `900 36px ${body}`;
+  const pad = 28, gap = 18, badgeHeight = 72;
+  const widths = badges.map((badge) => ctx.measureText(badge).width + pad * 2);
+  const rowWidth = () => widths.reduce((sum, width) => sum + width + gap, -gap);
+  while (widths.length > 1 && rowWidth() > cw) widths.pop();
+  let x = (W - rowWidth()) / 2;
+  widths.forEach((width, index) => {
+    box(x, cy + ch + 52, width, badgeHeight, 36, "#fff", 6, 5);
+    ctx.fillStyle = ink;
+    ctx.fillText(badges[index], x + width / 2, cy + ch + 52 + badgeHeight / 2 + 2);
+    x += width + gap;
+  });
 
-  // Weisser Streifen mit der Herausforderung, wie im Spiel nach jeder Antwort
-  ctx.fillStyle = paper;
-  ctx.fillRect(0, 1440, W, H - 1440);
-  line(challengeText(), 1524, `{s}px ${display}`, 86, 60, ink);
-  line("flaviaquiz.github.io", 1616, `900 {s}px ${body}`, 58, 44, "#c4042f");
-  ctx.font = "240px sans-serif";
-  ctx.textAlign = "right";
-  ctx.fillText(perfect ? "👑" : "🪩", W - 60, 1730);
+  ctx.fillStyle = onBackground;
+  font(62, display);
+  ctx.fillText(challengeText(), W / 2, 1506);
+  const url = "flaviaquiz.github.io";
+  ctx.font = `900 44px ${body}`;
+  const urlWidth = ctx.measureText(url).width + 88;
+  box((W - urlWidth) / 2, 1560, urlWidth, 88, 44, swiss, 8, 6);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(url, W / 2, 1606);
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
