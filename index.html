@@ -8,13 +8,13 @@
     <title>Flavias Quiz</title>
     <meta name="description" content="Wie gut kennst du mich wirklich? 20 Fragen, 3 Leben, 1 Rangliste. xoxo, Flavia" />
     <!-- Bewusst ohne og:url: Sie würde Links wie /?v=2 auf den alten Cache-Eintrag von / zurückführen.
-         Neues Vorschaubild = neuer Dateiname, die alten Bilder bleiben für bereits geteilte Links liegen. -->
+         Neues Vorschaubild = neuer Dateiname, og-image.png bleibt für bereits geteilte Links liegen. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Flavias Quiz" />
     <meta property="og:locale" content="de_CH" />
     <meta property="og:title" content="Flavias Quiz ♡" />
     <meta property="og:description" content="Wie gut kennst du mich wirklich? 20 Fragen, 3 Leben, 1 Rangliste. xoxo, Flavia" />
-    <meta property="og:image" content="https://flaviaquiz.github.io/flavias-quiz-plakat.png" />
+    <meta property="og:image" content="https://flaviaquiz.github.io/flavias-quiz-vorschau.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -22,7 +22,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Flavias Quiz ♡" />
     <meta name="twitter:description" content="Wie gut kennst du mich wirklich? 20 Fragen, 3 Leben, 1 Rangliste. xoxo, Flavia" />
-    <meta name="twitter:image" content="https://flaviaquiz.github.io/flavias-quiz-plakat.png" />
+    <meta name="twitter:image" content="https://flaviaquiz.github.io/flavias-quiz-vorschau.png" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -33,9 +33,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gochi+Hand&family=Pacifico&family=Nunito:wght@500;600;700;800;900&display=swap" />
     <link rel="stylesheet" href="styles.css?v=7" />
     <link rel="stylesheet" href="polish.css?v=12" />
-    <link rel="stylesheet" href="poster.css?v=1" />
   </head>
-  <body data-screen="welcome">
+  <body>
     <div class="aura" aria-hidden="true"></div>
     <div class="petals" aria-hidden="true"></div>
     <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
@@ -165,7 +164,6 @@
           <div class="answers" id="answers"></div>
         </article>
 
-        <div class="verdict">
         <div class="reaction-zone" aria-live="polite">
           <div class="answer-sticker" id="answer-sticker">Super Antwort!</div>
         </div>
@@ -174,7 +172,6 @@
           <span aria-hidden="true">F</span>
           <p id="flavia-comment">Bereit für die erste Runde?</p>
           <button class="next-button" id="next-button" type="button">Weiter →</button>
-        </div>
         </div>
       </section>
 
@@ -308,6 +305,6 @@
 
     <script src="vendor/confetti.js"></script>
     <script src="config.js?v=1"></script>
-    <script src="script.js?v=12"></script>
+    <script src="script.js?v=11"></script>
   </body>
 </html>
