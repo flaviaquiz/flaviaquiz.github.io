@@ -564,6 +564,7 @@ function handleStart(event) {
     return;
   }
 
+  window.clearTimeout(nameHintTimer);
   playerName = name;
   rankedAttempt = mode.value === "ranked";
   try {
@@ -599,6 +600,24 @@ function animalsIn(text) {
     .map((animal) => ({ emoji: animal.emoji, white: Boolean(animal.white && animal.white.test(text)) }));
 }
 
+// Verzögerte Effekte merken, damit beim Fragenwechsel nichts von der alten Frage nachläuft
+const fxTimers = new Set();
+function fxLater(callback, delay) {
+  const timer = window.setTimeout(() => {
+    fxTimers.delete(timer);
+    callback();
+  }, delay);
+  fxTimers.add(timer);
+}
+
+function clearEffects() {
+  fxTimers.forEach((timer) => window.clearTimeout(timer));
+  fxTimers.clear();
+  fxLayer.innerHTML = "";
+  document.querySelector(".question-card").classList.remove("bonk");
+  if (window.confetti && window.confetti.reset) window.confetti.reset();
+}
+
 function fxElement(className, content, lifetime) {
   const element = document.createElement("span");
   element.className = `fx ${className}`;
@@ -615,7 +634,7 @@ const facesRight = new Set(isApple ? ["👟"] : []);
 
 function fxWalk(emoji, { white = false, delay = 0, reverse = Math.random() < 0.5 } = {}) {
   if (reduceMotion) return;
-  window.setTimeout(() => {
+  fxLater(() => {
     const walker = fxElement(
       `fx-walk${reverse ? " reverse" : ""}${white ? " white" : ""}${facesRight.has(emoji) ? " faces-right" : ""}`,
       emoji,
@@ -662,7 +681,7 @@ function fxRain(emojis, amount = 14) {
   if (reduceMotion || !confettiFx) return;
   const shapes = emojiShapes(emojis);
   [0.2, 0.5, 0.8].forEach((x, index) =>
-    window.setTimeout(() => confettiFx({ particleCount: Math.ceil(amount / 3), angle: 270, spread: 70, startVelocity: 12, gravity: 0.7, drift: (Math.random() - 0.5), ticks: 260, scalar: 2.2, flat: true, shapes, origin: { x, y: -0.08 }, zIndex: 40 }), index * 140),
+    fxLater(() => confettiFx({ particleCount: Math.ceil(amount / 3), angle: 270, spread: 70, startVelocity: 12, gravity: 0.7, drift: (Math.random() - 0.5), ticks: 260, scalar: 2.2, flat: true, shapes, origin: { x, y: -0.08 }, zIndex: 40 }), index * 140),
   );
 }
 
@@ -681,7 +700,7 @@ function fxFireworks(duration = 2600, emojis = ["💖", "✨"]) {
     const origin = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.35 };
     confettiFx({ particleCount: 40, spread: 360, startVelocity: 26, gravity: 0.9, ticks: 120, origin, colors: ["#ff4fa3", "#ffe066", "#6ff0ff", "#ffffff"], zIndex: 40 });
     confettiFx({ particleCount: 6, spread: 360, startVelocity: 18, ticks: 160, scalar: 2.2, flat: true, shapes, origin, zIndex: 40 });
-    if (Date.now() < end) window.setTimeout(frame, 380);
+    if (Date.now() < end) fxLater(frame, 380);
   })();
 }
 
@@ -690,7 +709,7 @@ function fxSprinkle() {
   fxPop("🧂", "fx-shaker");
   if (!confettiFx) return;
   [250, 600, 950, 1300].forEach((delay) =>
-    window.setTimeout(() => confettiFx({ particleCount: 45, angle: 270, spread: 35, startVelocity: 14, gravity: 1.3, ticks: 140, scalar: 0.55, shapes: ["square"], colors: ["#ffcf1f", "#f5b700", "#ffe066", "#e8a200"], origin: { x: 0.5, y: 0.2 }, zIndex: 40 }), delay),
+    fxLater(() => confettiFx({ particleCount: 45, angle: 270, spread: 35, startVelocity: 14, gravity: 1.3, ticks: 140, scalar: 0.55, shapes: ["square"], colors: ["#ffcf1f", "#f5b700", "#ffe066", "#e8a200"], origin: { x: 0.5, y: 0.2 }, zIndex: 40 }), delay),
   );
 }
 
@@ -702,10 +721,10 @@ function fxFlash(kind) {
 function fxCrash(emoji) {
   if (reduceMotion) return;
   fxElement("fx-crash", emoji, 2600);
-  window.setTimeout(() => {
+  fxLater(() => {
     fxPop("💥", "fx-pop small");
     document.querySelector(".question-card").classList.add("bonk");
-    window.setTimeout(() => document.querySelector(".question-card").classList.remove("bonk"), 500);
+    fxLater(() => document.querySelector(".question-card").classList.remove("bonk"), 500);
   }, 1050);
 }
 
@@ -734,7 +753,9 @@ function runEffects(question, chosenIndex, isCorrect) {
   }
 }
 
-function applyScene(scene = {}) {
+// reveal: nur bei der Auflösung blendet die Farbe weich über, zurück auf neutral geht es sofort
+function applyScene(scene = {}, { reveal = false } = {}) {
+  document.body.classList.toggle("reveal", reveal);
   document.body.classList.toggle("night", Boolean(scene.night));
   document.body.style.setProperty("--scene-bg", scene.night ? "#1d0b1f" : scene.bg || DAY_BG);
   sceneStickers.innerHTML = "";
@@ -954,6 +975,7 @@ function updateStreak() {
 }
 
 function showScreen(screen) {
+  clearEffects();
   if (screen === welcomeScreen || screen === leaderboardScreen) applyScene({});
   if (screen !== quizScreen) clearQuizClasses();
   if (screen === welcomeScreen) renderResumeBanner();
@@ -1007,6 +1029,7 @@ function renderRoundDots() {
 
 function renderQuestion() {
   locked = false;
+  clearEffects();
   const question = questions[currentQuestion];
   const questionCard = document.querySelector(".question-card");
   questionCard.classList.remove("question-enter");
@@ -1017,6 +1040,8 @@ function renderQuestion() {
   difficulty.textContent = question.difficulty;
   questionText.textContent = question.text;
   bubble.classList.remove("visible");
+  bubbleText.textContent = "";
+  setMood("F", null);
   nextButton.classList.remove("show");
   applyScene(NEUTRAL_SCENE);
   setQuizClasses();
@@ -1024,6 +1049,7 @@ function renderQuestion() {
   if (mistakes === 2) Sound.heartbeat();
   if (currentQuestion === questions.length - 3) toast("Finale! 3 Fragen noch 🔥");
   answerSticker.className = "answer-sticker";
+  answerSticker.textContent = "";
   renderLives();
   renderRoundDots();
   updateStreak();
@@ -1122,14 +1148,14 @@ function chooseAnswer(index) {
   updateStreak();
 
   // Auflösung: jetzt verwandelt sich der Raum
-  applyScene(question.scene);
+  applyScene(question.scene, { reveal: true });
   if (index === question.correct) {
     fxBurst(["✨", "💖", "⭐"], { amount: 14, origin: originOf(buttons[index]), spread: 120, velocity: 30 });
   }
   runEffects(question, index, index === question.correct);
   if (isCorrect && [3, 5, 10, 15, 20].includes(currentStreak)) {
     const labels = { 3: "3er-Serie! 🔥", 5: "5er-Serie! 🤩", 10: "10er-Serie! 👑", 15: "15er-Serie! Wahnsinn 💥", 20: "20 von 20! 🏆" };
-    window.setTimeout(() => {
+    fxLater(() => {
       toast(labels[currentStreak]);
       Sound.sparkle();
       if (currentStreak >= 5) fxColorConfetti(currentStreak * 6, { x: 0.5, y: 0.4 });
@@ -1174,6 +1200,7 @@ function chooseAnswer(index) {
 // Trommelwirbel-Vorhang vor "Mein Urteil"
 function revealResult(run) {
   clearRun();
+  clearEffects();
   clearQuizClasses();
   const curtain = document.querySelector("#curtain");
   const wait = reduceMotion ? 250 : 1500;
@@ -1349,10 +1376,10 @@ function showResult() {
   );
   if (score === questions.length) {
     fxColorConfetti(220, { x: 0.5, y: 0.6 });
-    window.setTimeout(() => fxFireworks(3600, ["👑", "💖", "✨"]), 400);
+    fxLater(() => fxFireworks(3600, ["👑", "💖", "✨"]), 400);
   } else if (percentage >= 75) {
     fxColorConfetti(160, { x: 0.5, y: 0.6 });
-    window.setTimeout(() => fxFireworks(2400, ["🥂", "💖", "✨"]), 500);
+    fxLater(() => fxFireworks(2400, ["🥂", "💖", "✨"]), 500);
   } else {
     fxRain(["🥂", "✨", "🙈"], 12);
   }
@@ -1485,13 +1512,6 @@ nameInput.addEventListener("input", () => {
     if (/^flavia\b/i.test(value)) {
       hint = "Flavia?! Selber spielen ist geschummelt 😏";
       fxPop("😏", "fx-pop small");
-    } else if (/^flavorite$/i.test(value)) {
-      hint = "Flavorite?! Ab sofort bitte nur noch so. 👑";
-      fxPop("👑", "fx-pop small");
-      Sound.sparkle();
-    } else if (/aromat/i.test(value)) {
-      hint = "Ein Name mit Aromat? Respekt. 🧂";
-      fxSprinkle();
     } else if (animalsIn(value).length) {
       hint = "Oh, Tierbesuch! 🐾";
     }
@@ -1743,7 +1763,9 @@ document.querySelector("#share-button").addEventListener("click", async () => {
     document.querySelector("#share-native").hidden = !(canFiles || navigator.share);
     document.querySelector("#share-tip").textContent = canFiles
       ? "Tipp auf Teilen und wähle Story oder Status."
-      : "Lange aufs Bild drücken zum Sichern, dann in Story oder Status posten.";
+      : window.matchMedia("(hover: hover)").matches
+        ? "Speichere das Bild und poste es in deiner Story oder im Status."
+        : "Lange aufs Bild drücken zum Sichern, dann in Story oder Status posten.";
     shareSheet.hidden = false;
     requestAnimationFrame(() => shareSheet.classList.add("open"));
   } finally {

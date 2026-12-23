@@ -104,14 +104,14 @@ body {
   transition: opacity .6s ease, box-shadow .6s ease;
 }
 
-body.streak-1 .aura {
+body.reveal.streak-1 .aura {
   opacity: 1;
   box-shadow: inset 0 0 70px rgba(255, 168, 0, .45);
   animation: auraPulse 2.4s ease-in-out infinite;
 }
 
-body.streak-2 .aura { box-shadow: inset 0 0 110px rgba(255, 120, 0, .55); }
-body.streak-3 .aura { box-shadow: inset 0 0 150px rgba(255, 60, 120, .6), inset 0 0 40px rgba(255, 224, 102, .7); }
+body.reveal.streak-2 .aura { box-shadow: inset 0 0 110px rgba(255, 120, 0, .55); }
+body.reveal.streak-3 .aura { box-shadow: inset 0 0 150px rgba(255, 60, 120, .6), inset 0 0 40px rgba(255, 224, 102, .7); }
 
 body.streak-1 .streak {
   background: linear-gradient(135deg, #ffe066, #ff9f1c);
@@ -129,7 +129,7 @@ body.streak-1 .streak::after {
 .streak { position: relative; }
 
 /* Letztes Leben: Herzschlag am Bildschirmrand */
-body.last-life .aura {
+body.reveal.last-life .aura {
   opacity: 1;
   box-shadow: inset 0 0 90px rgba(227, 10, 58, .55);
   animation: heartbeatEdge 1.1s ease-in-out infinite;
@@ -138,7 +138,7 @@ body.last-life .aura {
 body.last-life .life:not(.lost) { animation: heartbeatIcon 1.1s ease-in-out infinite; }
 
 /* Finale: letzte 3 Runden */
-body.finale .difficulty {
+body.reveal.finale .difficulty {
   background: linear-gradient(90deg, #ffe066, #ffb3d1);
   box-shadow: 0 0 0 3px #fff, 0 0 18px rgba(255, 224, 102, .9);
 }
@@ -374,7 +374,7 @@ body.finale .progress-fill { animation: finaleGlow 1.2s ease-in-out infinite alt
 
 .share-sheet.open .share-panel { transform: none; }
 
-.share-panel h3 { margin: 0 0 10px; color: var(--ink); font: 400 24px/1.1 var(--font-display); }
+.share-panel h3 { margin: 0 0 10px; padding: 0 44px; color: var(--ink); font: 400 24px/1.1 var(--font-display); }
 
 #share-preview {
   display: block;
@@ -425,7 +425,13 @@ body.finale .progress-fill { animation: finaleGlow 1.2s ease-in-out infinite alt
 .sound-button,
 .brand-button { min-width: 44px; min-height: 44px; }
 .next-button { min-height: 44px; }
-.text-button.small { min-height: 40px; }
+.text-button,
+.text-button.small,
+.share-button,
+.result-actions .primary-button,
+.primary-button.small { min-height: 44px; }
+.answer-button { min-height: 44px; }
+.sticker { min-width: 44px; min-height: 44px; }
 
 /* ---------- Sehr schmale Handys (320 px) ---------- */
 
@@ -447,4 +453,100 @@ body.finale .progress-fill { animation: finaleGlow 1.2s ease-in-out infinite alt
     animation: none !important;
   }
   .share-panel, .curtain { transition: none; }
+}
+
+/* ---------- Fragenwechsel: nichts von der alten Auflösung bleibt stehen ---------- */
+
+body { transition: none; }
+body.reveal { transition: background-color .8s ease; }
+.flavia-bubble:not(.visible),
+.answer-sticker:not(.show),
+.next-button:not(.show) { transition: none; }
+
+/* ---------- Auflösung und Urteil immer ganz lesbar ---------- */
+
+.next-button { top: -40px; }
+
+.flavia-bubble p,
+.recognition,
+.final-letter p {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+}
+
+/* Platz für die Auflösung reservieren, damit die Karte beim Antworten nicht springt */
+@media (max-width: 600px) and (orientation: portrait) {
+  .flavia-bubble { min-height: 76px; }
+}
+
+/* ---------- Kontraste (mind. 4,5:1) ---------- */
+
+.welcome-copy small,
+.signature { color: #c4082f; }
+
+.name-field input::placeholder { color: #8a6578; opacity: 1; }
+
+.result-player,
+.score-ring span,
+.stat-label,
+.extra-stats small,
+.relationship-label,
+.mode-card small,
+.board-status,
+.board-name small,
+.board-score small { color: #7a5368; }
+
+#result-player,
+.stat-value,
+.extra-stats span,
+.score-ring strong,
+.board-score,
+.board-score strong { color: #b8265f; }
+
+.board-name em { background: #b8265f; }
+
+body.night .round-label strong { color: #ff9cc4; }
+
+/* Randleuchten (Serie, letztes Leben, Finale) nur mit der Auflösung: vorher sehen alle Fragen gleich aus */
+body:not(.reveal) .aura { transition: none; }
+
+body.night .round-dot:not(.current) { background: rgba(255, 230, 243, .55); }
+body.night .round-dot.done { background: #ffe6f3; }
+
+/* ---------- Nichts verdeckt Text ---------- */
+
+.question-card h2 { hyphens: manual; overflow-wrap: break-word; }
+
+/* Haken und Kreuz sitzen auf der Ecke statt auf der Antwort */
+.answer-button.correct,
+.answer-button.wrong { overflow: visible; }
+.answer-button.correct::before,
+.answer-button.wrong::before { display: none; }
+.answer-button.correct::after,
+.answer-button.wrong::after { top: 2px; right: 2px; }
+
+.board-name strong { white-space: normal; overflow-wrap: anywhere; }
+.podium-block { color: var(--ink); }
+
+@media (max-width: 600px) {
+  .reaction-zone { justify-content: flex-start; justify-items: start; }
+  .result-card.practice-result::after { top: -14px; right: -4px; }
+  .result-heading { white-space: nowrap; }
+  body.night .result-heading { font-size: clamp(19px, 6.2vw, 24px); }
+  .relationship-label { margin-bottom: 14px; }
+}
+
+/* Reaktion links, Weiter-Knopf rechts */
+@media (max-width: 600px) {
+  .reaction-zone { width: 100%; }
+  .answer-sticker { max-width: calc(100% - 118px); }
+}
+
+/* Flamme sitzt über dem Serienzähler, nicht auf der Zahl */
+body.streak-1 .streak::after { top: -15px; right: -5px; margin: 0; font-size: 14px; line-height: 1; }
+
+/* Handy quer: alle Antworten in einer Reihe, damit die Frage frei bleibt */
+@media (max-height: 500px) and (hover: none) and (orientation: landscape) {
+  .answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
